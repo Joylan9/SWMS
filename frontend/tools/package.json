@@ -1,0 +1,9 @@
+{
+  "name": "swms-frontend-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Generates PWA icons for the three SWMS frontends (run: npm run icons)",
+  "type": "module",
+  "scripts": { "icons": "node generate-icons.mjs" },
+  "devDependencies": { "sharp": "^0.35.6" }
+}

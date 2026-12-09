@@ -1,27 +1,19 @@
 {
-  "name": "smart-waste-admin2",
+  "name": "swms",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "version": "1.0.0",
+  "description": "Smart Waste Management System: API, customer portal, admin dashboard and collector app",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "collector": "npm run --prefix collector dev"
-  },
-  "dependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "framer-motion": "^12.43.0",
-    "lucide-react": "^1.28.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "recharts": "^3.10.1",
-    "tailwindcss": "^4.3.3"
-  },
-  "devDependencies": {
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.4",
-    "vite": "^8.2.0"
+    "install:all": "npm --prefix backend install && npm --prefix frontend/customer-portal install && npm --prefix frontend/admin-dashboard install && npm --prefix frontend/collector-app install",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d",
+    "db:down": "docker compose -f infra/docker-compose.yml down",
+    "db:migrate": "npm --prefix backend run prisma:migrate",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:customer": "npm --prefix frontend/customer-portal run dev",
+    "dev:admin": "npm --prefix frontend/admin-dashboard run dev",
+    "dev:collector": "npm --prefix frontend/collector-app run dev",
+    "build": "npm --prefix frontend/customer-portal run build && npm --prefix frontend/admin-dashboard run build && npm --prefix frontend/collector-app run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend/customer-portal run lint",
+    "test": "npm --prefix backend test && npm --prefix frontend/customer-portal test"
   }
 }

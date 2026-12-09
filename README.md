@@ -1,211 +1,115 @@
-# Smart Waste Management System (SWMS) & SwachhaAdmin
+# SWMS: Smart Waste Management System
 
-A unified, real-time smart waste management platform consisting of:
-1. **Customer Portal & Core Backend (`./SWMS-prod/SWMS-prod`)**: Doorstep recyclable pickup scheduling, live GPS collector tracking, online payments, eco-points, rewards redemption, and community exchange.
-2. **Admin Dashboard (`./`)**: Modern React + Vite control panel for managing pickups, collectors, users, eco-exchange hubs, marketplace listings, rewards catalog, and real-time operations.
-3. **Shared PostgreSQL Database**: Single source of truth synchronized between customer actions and admin oversight.
+Doorstep recyclable-waste pickup for Mangaluru: citizens book a pickup, track the collector live, pay online and
+earn eco-points, while admins and collectors run operations from their own apps. One API and one PostgreSQL
+database back all three frontends.
 
----
-
-## Architecture Overview
+## Repository layout
 
 ```
-                      ┌────────────────────────────────────────┐
-                      │    Shared PostgreSQL Database (5432)   │
-                      └──────────────────┬─────────────────────┘
-                                         │ Prisma ORM
-                                         ▼
-                      ┌────────────────────────────────────────┐
-                      │   Express Backend (Port 3000)          │
-                      │   - Customer API: /api/*               │
-                      │   - Admin API:    /api/admin/*         │
-                      │   - In-memory cache + Relational Sync  │
-                      └──────────────┬──────────────────┬──────┘
-                                     │                  │ Vite Proxy (/api)
-                                     ▼                  ▼
-     ┌──────────────────────────────────┐            ┌──────────────────────────────────┐
-     │  Customer Portal (Port 3000)     │            │  SwachhaAdmin Dashboard (5173)   │
-     │  React 19 + TypeScript + Leaflet │            │  React 19 + Vite + Tailwind CSS  │
-     └──────────────────────────────────┘            └──────────────────────────────────┘
+SWMS/
+├── backend/                     REST API (Express + TypeScript), Prisma schema, tests
+│   ├── server.ts                  Entry point
+│   ├── server/                    Routes, services, adapters (SMS, payments, maps, storage), realtime SSE
+│   ├── prisma/                    schema.prisma + SQL migrations
+│   ├── scripts/                   One-off maintenance scripts
+│   └── tests/                     API and service tests (vitest + supertest)
+│
+├── frontend/
+│   ├── customer-portal/           Citizens: booking, live tracking, rewards, exchange   (React 19, port 5175)
+│   ├── admin-dashboard/           SwachhaAdmin: pickups, collectors, users, rewards     (React 19, port 5173)
+│   └── collector-app/             Field staff: assigned pickups, navigation, PIN check  (React 19, port 5174)
+│
+├── infra/                       docker-compose.yml for local PostgreSQL
+├── docs/
+│   ├── architecture/              System design and project review guide
+│   ├── design/                    Design briefs
+│   ├── reference/                 Earlier READMEs kept for reference (paths may be outdated)
+│   └── ai-skills/                 AI assistant playbooks (see its README)
+├── CLAUDE.md                    Project notes for Claude Code
+└── package.json                 Root convenience scripts (no shared dependencies)
 ```
 
----
+Each of `backend/` and the three `frontend/*` apps is a separate npm project with its own `package.json`,
+lockfile and `node_modules`.
+
+## Architecture
+
+```
+ customer-portal :5175 ─┐
+ admin-dashboard :5173 ─┼── /api (Vite proxy) ──►  backend :3000  ──► PostgreSQL :5432
+ collector-app   :5174 ─┘                          (Express, Prisma, SSE live updates)
+```
+
+- Customer API under `/api/*`, admin API under `/api/admin/*` (JWT), health check at `/health`.
+- The backend keeps state in memory and persists it to PostgreSQL through Prisma.
+- Live collector location and status changes are pushed to clients over server-sent events.
 
 ## Prerequisites
 
-- **Node.js**: v20 or newer
-- **npm**: v10 or newer (on Windows PowerShell, use `npm.cmd` if script execution is restricted)
-- **Docker & Docker Compose**: For running the local PostgreSQL container
+- Node.js 20+ and npm
+- Docker (for the local PostgreSQL container)
 
-Verify your installation:
-```bash
-node -v
-npm -v
-docker --version
-```
+## Quick start
 
----
-
-## Quick Start: Running Everything Together
-
-### Step 0: Clone the Repository & Install Dependencies
+Run these from the repository root.
 
 ```bash
-git clone https://github.com/akxshay/admin-swms.git
-cd admin-swms
+# 1. Install every project
+npm run install:all
 
-# 1. Install dependencies for the Admin Dashboard (root folder)
-npm install
+# 2. Create local environment files
+cp backend/.env.example backend/.env
+cp infra/.env.example infra/.env
+cp frontend/admin-dashboard/.env.example frontend/admin-dashboard/.env   # optional
+# Windows PowerShell: copy backend\.env.example backend\.env  (and so on)
 
-# 2. Navigate to the Customer App & Backend folder and install dependencies
-cd SWMS-prod/SWMS-prod
-npm install
+# 3. Start PostgreSQL and apply migrations
+npm run db:up
+npm run db:migrate
 
-# 3. Create the environment file from example
-cp .env.example .env
-# (On Windows PowerShell: copy .env.example .env)
+# 4. Start the API, then any frontend you need (each in its own terminal)
+npm run dev:backend
+npm run dev:customer
+npm run dev:admin
+npm run dev:collector
 ```
 
----
+If port 5432 is already used on your machine, set `POSTGRES_PORT` in `infra/.env` (for example `5434`) and use
+the same port in `DATABASE_URL` in `backend/.env`.
 
-### Step 1: Start the PostgreSQL Database
+## Local URLs and demo logins
 
-In the backend directory (`SWMS-prod/SWMS-prod`), launch the PostgreSQL container:
+| App | URL | Login |
+|---|---|---|
+| Backend API | http://localhost:3000 (`/health`) | n/a |
+| Customer portal | http://localhost:5175 | Mobile number + OTP (printed in the backend terminal in dev) |
+| Admin dashboard | http://localhost:5173 | `admin@swms.local` / `admin123` |
+| Collector app | http://localhost:5174 | see `frontend/collector-app/README.md` |
 
-```bash
-docker compose up -d
-```
-*(On older Docker versions: `docker-compose up -d`)*
+These are development defaults only. Set `ADMIN_TOKEN_SECRET` and `ADMIN_PASSWORD_HASH` (or `ADMIN_PASSWORD`)
+in `backend/.env` before exposing the API anywhere.
 
-Verify the database container is healthy:
-```bash
-docker compose ps
-```
+## Common commands
 
----
+| Command | What it does |
+|---|---|
+| `npm run install:all` | Install dependencies in all four projects |
+| `npm run db:up` / `db:down` | Start / stop the PostgreSQL container |
+| `npm run db:migrate` | Apply Prisma migrations |
+| `npm run dev:backend` / `dev:customer` / `dev:admin` / `dev:collector` | Run one service in dev mode |
+| `npm run build` | Build the three frontends (output in each app's `dist/`) |
+| `npm run lint` | Type-check the backend and customer portal |
+| `npm test` | Run backend and customer-portal tests |
 
-### Step 2: Apply Database Migrations & Seed Data
+## Production note
 
-In the same directory (`SWMS-prod/SWMS-prod`), apply Prisma migrations to ensure the relational schema and admin seed accounts are in place:
+`NODE_ENV=production npm --prefix backend start` serves the API and, if present, the built customer portal from
+`frontend/customer-portal/dist` (override with `CUSTOMER_PORTAL_DIST`). The admin dashboard and collector app
+are static builds that need to be hosted separately and pointed at the API (`VITE_API_URL`).
 
-```bash
-npm run prisma:migrate
-```
-*(Or run `npx prisma migrate deploy`)*
+## Documentation
 
----
-
-### Step 3: Start the Backend & Customer App (Terminal 1)
-
-In `SWMS-prod/SWMS-prod`, start the Express API and Customer Web Server:
-
-```bash
-npm run dev
-```
-*(On Windows PowerShell if needed: `npm.cmd run dev`)*
-
-- **Backend & Customer App URL**: [http://localhost:3000](http://localhost:3000)
-- **Health Check**: [http://localhost:3000/health](http://localhost:3000/health)
-- **Admin API Base**: [http://localhost:3000/api/admin](http://localhost:3000/api/admin)
-
----
-
-### Step 4: Start the Admin Dashboard (Terminal 2)
-
-Open a new terminal window in the root project folder (`admin2`) and start the Vite dev server:
-
-```bash
-cd d:/admin2
-npm run dev
-```
-*(On Windows PowerShell if needed: `npm.cmd run dev`)*
-
-- **Admin Dashboard URL**: [http://localhost:5173](http://localhost:5173)
-
----
-
-## Default Access & Credentials
-
-### SwachhaAdmin Dashboard
-- **URL**: [http://localhost:5173](http://localhost:5173)
-- **Email**: `admin@swms.local`
-- **Password**: `admin123`
-
-### Customer Portal
-- **URL**: [http://localhost:3000](http://localhost:3000)
-- **Login**: Mobile number with OTP authentication (in development mode, test OTPs are pre-configured or logged in terminal).
-
-### PostgreSQL Database
-- **Host**: `localhost`
-- **Port**: `5432`
-- **Database**: `swms_db`
-- **Username**: `swms_user`
-- **Password**: `swms_password`
-
----
-
-## Directory Structure
-
-```text
-admin2/
-├── src/                          # SwachhaAdmin Frontend Source
-│   ├── components/               # Dashboard, Charts, Activity Tables, Modals
-│   ├── pages/                    # Dashboard, Pickups, Collectors, Users, etc.
-│   ├── services/                 # adminApi.js (authenticated API client)
-│   └── App.jsx                   # Routing, Authentication Gate, Sidebar
-├── package.json                  # Admin frontend dependencies (Vite, React 19)
-├── vite.config.js                # Vite config with /api proxy to localhost:3000
-│
-└── SWMS-prod/SWMS-prod/          # Customer App & Express Backend
-    ├── prisma/                   # schema.prisma & SQL migrations
-    ├── server/                   # Express routes & business logic
-    │   ├── admin-routes.ts       # Secure /api/admin/* endpoints
-    │   ├── routes.ts             # Customer /api/* endpoints
-    │   ├── db.ts                 # Real-time memory state & sync manager
-    │   └── postgres-persistence.ts # Prisma relational persistence layer
-    ├── src/                      # Customer Portal React UI
-    ├── docker-compose.yml        # PostgreSQL 15 configuration
-    ├── server.ts                 # Main server entry point
-    └── package.json              # Backend dependencies and scripts
-```
-
----
-
-## Running Automated Tests
-
-To verify backend data integrity, admin authentication, rate limiting, and relational database persistence:
-
-```bash
-cd SWMS-prod/SWMS-prod
-npm test
-```
-
-Or run the admin test suites directly:
-```bash
-npx vitest run tests/admin/group1-data-integrity.test.ts
-npx vitest run tests/admin/group2-auth-security.test.ts
-```
-
----
-
-## Troubleshooting
-
-### 1. Database Connection Refused (`localhost:5432`)
-Make sure Docker Desktop is running, then restart the container:
-```bash
-cd SWMS-prod/SWMS-prod
-docker compose down
-docker compose up -d
-```
-
-### 2. Admin App shows Network Error or CORS issues
-Verify that the backend is running on `http://localhost:3000`. The Vite development server in `admin2` proxies requests matching `/api` to `http://localhost:3000`. If you access the backend directly from another origin, ensure proper CORS headers are enabled.
-
-### 3. PowerShell Execution Policy Error (`cannot be loaded because running scripts is disabled`)
-Use `npm.cmd` instead of `npm`, e.g.:
-```powershell
-npm.cmd run dev
-```
-
-### 4. Admin Session Expired
-If your admin session token expires, simply log out and sign back in at [http://localhost:5173](http://localhost:5173) using `admin@swms.local` / `admin123`.
+- [docs/architecture/project-review-guide.md](docs/architecture/project-review-guide.md): system design, data model, pickup state machine, API reference
+- [docs/reference/customer-portal-and-api-readme.md](docs/reference/customer-portal-and-api-readme.md): earlier README for the customer app and API
+- [frontend/collector-app/README.md](frontend/collector-app/README.md): collector app features
