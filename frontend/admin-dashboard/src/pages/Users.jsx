@@ -31,8 +31,8 @@ export default function Users() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', margin: 0 }}>Registered Users</h1>
-          <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>Customer accounts, activity, reward points, and profile information</p>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0F1B15', margin: 0 }}>Registered Users</h1>
+          <p style={{ fontSize: 13, color: '#5C6A62', margin: '4px 0 0' }}>Customer accounts, activity, reward points, and profile information</p>
         </div>
         <button
           onClick={fetchUsers}
@@ -45,8 +45,8 @@ export default function Users() {
         </button>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', background: '#FFFFFF', padding: '14px 18px', borderRadius: 12, border: '1px solid #E5E7EB' }}>
-        <Search size={16} color="#6B7280" />
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', background: '#FFFFFF', padding: '14px 18px', borderRadius: 12, border: '1px solid #E7DFCD' }}>
+        <Search size={16} color="#5C6A62" />
         <input
           type="text"
           placeholder="Search users by name, phone, or email..."
@@ -56,10 +56,10 @@ export default function Users() {
         />
       </div>
 
-      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E7DFCD', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
           <thead>
-            <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E5E7EB', color: '#6B7280', fontSize: 12 }}>
+            <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E7DFCD', color: '#5C6A62', fontSize: 12 }}>
               <th style={{ padding: '12px 18px' }}>Name</th>
               <th style={{ padding: '12px 18px' }}>Phone</th>
               <th style={{ padding: '12px 18px' }}>Email</th>
@@ -70,18 +70,18 @@ export default function Users() {
           </thead>
           <tbody>
             {loading && users.length === 0 ? (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>Loading users...</td></tr>
+              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#6B756E' }}>Loading users...</td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>No users found.</td></tr>
+              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#6B756E' }}>No users found.</td></tr>
             ) : (
               users.map((u) => (
                 <tr key={u.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
                   <td style={{ padding: '14px 18px', fontWeight: 600 }}>{u.profile?.name || 'Customer'}</td>
-                  <td style={{ padding: '14px 18px', color: '#4B5563', fontFamily: 'monospace' }}>{u.phone}</td>
-                  <td style={{ padding: '14px 18px', color: '#6B7280' }}>{u.profile?.email || '—'}</td>
+                  <td style={{ padding: '14px 18px', color: '#44504A', fontFamily: 'monospace' }}>{u.phone}</td>
+                  <td style={{ padding: '14px 18px', color: '#5C6A62' }}>{u.profile?.email || '—'}</td>
                   <td style={{ padding: '14px 18px', fontWeight: 600 }}>{u.pickupCount ?? 0}</td>
                   <td style={{ padding: '14px 18px' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#16A34A', fontWeight: 700 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#0E7C57', fontWeight: 700 }}>
                       <Award size={14} /> {u.pointsBalance ?? 0}
                     </span>
                   </td>

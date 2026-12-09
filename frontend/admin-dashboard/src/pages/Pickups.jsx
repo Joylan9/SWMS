@@ -1,3 +1,4 @@
+import { formatDate } from '../lib/format';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Truck, Search, Filter, RefreshCw, Calendar, MapPin, User } from 'lucide-react';
@@ -34,7 +35,7 @@ export default function Pickups() {
   const getStatusBadge = (status) => {
     const s = (status || '').toUpperCase();
     let bg = '#F3F4F6', color = '#374151';
-    if (s === 'COMPLETED') { bg = '#DCFCE7'; color = '#15803D'; }
+    if (s === 'COMPLETED') { bg = '#E4F1EA'; color = '#095C41'; }
     else if (s === 'EN_ROUTE' || s === 'COLLECTING') { bg = '#DBEAFE'; color = '#1D4ED8'; }
     else if (s === 'ASSIGNED' || s === 'REQUESTED') { bg = '#FEF3C7'; color = '#B45309'; }
     else if (s === 'CANCELLED' || s === 'MISSED') { bg = '#FEE2E2'; color = '#B91C1C'; }
@@ -50,8 +51,8 @@ export default function Pickups() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', margin: 0 }}>Pickup Requests</h1>
-          <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>Manage customer doorstep pickups, statuses and assignments</p>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0F1B15', margin: 0 }}>Pickup Requests</h1>
+          <p style={{ fontSize: 13, color: '#5C6A62', margin: '4px 0 0' }}>Manage customer doorstep pickups, statuses and assignments</p>
         </div>
         <button
           onClick={fetchPickups}
@@ -64,8 +65,8 @@ export default function Pickups() {
         </button>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', background: '#FFFFFF', padding: '14px 18px', borderRadius: 12, border: '1px solid #E5E7EB' }}>
-        <Filter size={16} color="#6B7280" />
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center', background: '#FFFFFF', padding: '14px 18px', borderRadius: 12, border: '1px solid #E7DFCD' }}>
+        <Filter size={16} color="#5C6A62" />
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
@@ -81,10 +82,10 @@ export default function Pickups() {
         </select>
       </div>
 
-      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E7DFCD', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
           <thead>
-            <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E5E7EB', color: '#6B7280', fontSize: 12 }}>
+            <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E7DFCD', color: '#5C6A62', fontSize: 12 }}>
               <th style={{ padding: '12px 18px' }}>Pickup ID</th>
               <th style={{ padding: '12px 18px' }}>Customer</th>
               <th style={{ padding: '12px 18px' }}>Collector</th>
@@ -95,16 +96,16 @@ export default function Pickups() {
           </thead>
           <tbody>
             {loading && pickups.length === 0 ? (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>Loading pickups...</td></tr>
+              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#6B756E' }}>Loading pickups...</td></tr>
             ) : pickups.length === 0 ? (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>No pickups found matching criteria.</td></tr>
+              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#6B756E' }}>No pickups found matching criteria.</td></tr>
             ) : (
               pickups.map((p) => (
                 <tr key={p.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
                   <td style={{ padding: '14px 18px', fontWeight: 600, fontFamily: 'monospace' }}>{p.id}</td>
                   <td style={{ padding: '14px 18px' }}>{p.customerName || p.customerId}</td>
-                  <td style={{ padding: '14px 18px', color: p.collectorName ? '#111827' : '#9CA3AF' }}>{p.collectorName || 'Unassigned'}</td>
-                  <td style={{ padding: '14px 18px', color: '#6B7280' }}>{p.scheduledDate} ({p.scheduledSlot})</td>
+                  <td style={{ padding: '14px 18px', color: p.collectorName ? '#0F1B15' : '#6B756E' }}>{p.collectorName || 'Unassigned'}</td>
+                  <td style={{ padding: '14px 18px', color: '#5C6A62' }}>{formatDate(p.scheduledDate)}, {p.scheduledSlot}</td>
                   <td style={{ padding: '14px 18px', fontWeight: 600 }}>₹{((p.totalAmountMinor || 0) / 100).toFixed(2)}</td>
                   <td style={{ padding: '14px 18px' }}>{getStatusBadge(p.status)}</td>
                 </tr>

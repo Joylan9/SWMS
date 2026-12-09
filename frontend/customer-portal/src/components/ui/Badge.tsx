@@ -10,10 +10,10 @@ interface BadgeProps {
 
 export const Badge: React.FC<BadgeProps> = ({ children, variant = 'neutral', size = 'sm', className = '' }) => {
   const variantStyles = {
-    primary: 'bg-[#E8F5D8] text-[#2E7031] border-[#3E8E41]/20',
-    accent: 'bg-[#8BC83F]/20 text-[#2E7031] border-[#8BC83F]/30',
-    gold: 'bg-[#F5C518]/20 text-[#856404] border-[#F5C518]/40',
-    neutral: 'bg-gray-100 text-[#6B7280] border-gray-200',
+    primary: 'bg-[#E4F1EA] text-[#095C41] border-[#0E7C57]/20',
+    accent: 'bg-[#D8B25C]/20 text-[#095C41] border-[#D8B25C]/30',
+    gold: 'bg-[#D8B25C]/20 text-[#856404] border-[#D8B25C]/40',
+    neutral: 'bg-gray-100 text-[#5C6A62] border-gray-200',
     success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     warning: 'bg-amber-50 text-amber-700 border-amber-200',
     danger: 'bg-red-50 text-red-700 border-red-200',
@@ -41,15 +41,15 @@ export function StatusBadge({ status }: { status: PickupStatus }) {
       return <Badge variant="primary">Accepted</Badge>;
     case 'EN_ROUTE':
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-800 border border-blue-300 animate-pulse">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-blue-100 text-blue-800 border border-blue-300">
           <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
           En Route
         </span>
       );
     case 'ARRIVED':
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-[#E8F5D8] text-[#2E7031] border border-[#3E8E41]">
-          📍 Arrived
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-[#E4F1EA] text-[#095C41] border border-[#0E7C57]">
+          Arrived
         </span>
       );
     case 'COLLECTING':

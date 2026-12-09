@@ -29,8 +29,8 @@ export default function Vendors() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', margin: 0 }}>Eco Exchange Hubs & Vendors</h1>
-          <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>Approved partner hubs for physical waste drop-off and material recycling</p>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0F1B15', margin: 0 }}>Eco Exchange Hubs & Vendors</h1>
+          <p style={{ fontSize: 13, color: '#5C6A62', margin: '4px 0 0' }}>Approved partner hubs for physical waste drop-off and material recycling</p>
         </div>
         <button
           onClick={fetchHubs}
@@ -45,37 +45,37 @@ export default function Vendors() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
         {loading && hubs.length === 0 ? (
-          <div style={{ padding: 40, color: '#9CA3AF' }}>Loading exchange hubs...</div>
+          <div style={{ padding: 40, color: '#6B756E' }}>Loading exchange hubs...</div>
         ) : (
           hubs.map((hub) => (
             <div
               key={hub.id}
               style={{
-                background: '#FFFFFF', borderRadius: 16, border: '1px solid #E5E7EB', padding: 20,
+                background: '#FFFFFF', borderRadius: 16, border: '1px solid #E7DFCD', padding: 20,
                 display: 'flex', flexDirection: 'column', gap: 12, boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                 <div>
-                  <h3 style={{ fontSize: 16, fontWeight: 700, color: '#111827', margin: 0 }}>{hub.name}</h3>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: hub.active ? '#15803D' : '#9CA3AF', background: hub.active ? '#DCFCE7' : '#F3F4F6', padding: '2px 8px', borderRadius: 9999, display: 'inline-block', marginTop: 4 }}>
+                  <h3 style={{ fontSize: 16, fontWeight: 700, color: '#0F1B15', margin: 0 }}>{hub.name}</h3>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: hub.active ? '#095C41' : '#6B756E', background: hub.active ? '#E4F1EA' : '#F3F4F6', padding: '2px 8px', borderRadius: 9999, display: 'inline-block', marginTop: 4 }}>
                     {hub.active ? 'ACTIVE' : 'INACTIVE'}
                   </span>
                 </div>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#F0FDF4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Store size={18} color="#16A34A" />
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#E4F1EA', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Store size={18} color="#0E7C57" />
                 </div>
               </div>
-              <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>{hub.description}</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: '#4B5563', borderTop: '1px solid #F3F4F6', paddingTop: 10 }}>
+              <p style={{ fontSize: 13, color: '#5C6A62', margin: 0 }}>{hub.description}</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: '#44504A', borderTop: '1px solid #F3F4F6', paddingTop: 10 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <MapPin size={14} color="#9CA3AF" /> {hub.address}
+                  <MapPin size={14} color="#6B756E" /> {hub.address}
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Phone size={14} color="#9CA3AF" /> {hub.contact}
+                  <Phone size={14} color="#6B756E" /> {hub.contact}
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Clock size={14} color="#9CA3AF" /> {hub.timing}
+                  <Clock size={14} color="#6B756E" /> {hub.timing}
                 </span>
               </div>
             </div>

@@ -24,6 +24,21 @@ export interface User {
   role: Role;
   createdAt: string;
   updatedAt: string;
+  /** Set when the user erased their account (DPDP right to erasure). */
+  erasedAt?: string;
+}
+
+/** One row of the append-only consent log. The current state of a purpose is its newest row. */
+export type ConsentPurpose = 'SERVICE' | 'AGE_18_PLUS' | 'REMINDERS' | 'PRODUCT_UPDATES';
+
+export interface ConsentRecord {
+  id: string;
+  userId: string;
+  purpose: ConsentPurpose;
+  granted: boolean;
+  noticeVersion: string;
+  source: 'signup' | 'privacy-centre';
+  createdAt: string;
 }
 
 export interface CustomerProfile {

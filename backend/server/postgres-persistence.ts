@@ -28,12 +28,13 @@ export async function hydrateFromPostgres(prisma: PrismaClient): Promise<Databas
     prisma.rewardRedemption.findMany(), prisma.achievement.findMany(), prisma.customerAchievement.findMany(),
     prisma.exchangeHub.findMany(), prisma.exchangeListing.findMany(), prisma.notification.findMany(),
     prisma.complaint.findMany({ include: { attachments: true } }), prisma.otpRecord.findMany(),
+    prisma.consentRecord.findMany(),
   ]);
   const [users, profiles, addresses, wasteTypes, pricingRules, pickups, items, histories, collectors,
     doorstepOtps, payments, ledgers, catalogItems, redemptions, achievements, customerAchievements, hubs, listings,
-    notifications, complaints, otpRecords] = rows;
+    notifications, complaints, otpRecords, consentRecords] = rows;
   return {
-    users: users.map((x) => ({ ...x, createdAt: iso(x.createdAt), updatedAt: iso(x.updatedAt) })),
+    users: users.map(({ erasedAt, ...x }) => ({ ...x, createdAt: iso(x.createdAt), updatedAt: iso(x.updatedAt), ...(erasedAt ? { erasedAt: iso(erasedAt) } : {}) })),
     customerProfiles: profiles.map((x) => ({ ...x, avatarColor: x.avatarColor ?? '', propertyCategory: x.propertyCategory ?? '', reminderPreference: x.reminderPreference as any, onboardingCompletedAt: x.onboardingCompletedAt ? iso(x.onboardingCompletedAt) : null })),
     addresses: addresses.map((x) => ({ ...x, createdAt: iso(x.createdAt), updatedAt: iso(x.updatedAt ?? x.createdAt) })),
     wasteTypes: wasteTypes.map((x) => ({ ...x, description: x.description ?? '', imageUrl: x.imageUrl ?? '' })),
@@ -51,6 +52,7 @@ export async function hydrateFromPostgres(prisma: PrismaClient): Promise<Databas
     exchangeHubs: hubs, exchangeListings: listings.map((x) => ({ ...x, sellerName: x.sellerName, sellerAvatarColor: x.sellerAvatarColor, distanceKm: x.distanceKm ?? undefined, createdAt: iso(x.createdAt), updatedAt: iso(x.updatedAt) })),
     notifications: notifications.map((x) => ({ ...x, type: x.type as any, createdAt: iso(x.createdAt) })),
     complaints: complaints.map((x) => ({ ...x, attachments: x.attachments.map((a) => a.url), createdAt: iso(x.createdAt), updatedAt: iso(x.updatedAt) })),
+    consentRecords: consentRecords.map((x) => ({ ...x, purpose: x.purpose as any, source: x.source as any, createdAt: iso(x.createdAt) })),
     otpRecords: otpRecords.map((x) => ({ ...x, expiresAt: iso(x.expiresAt), resendCooldownUntil: iso(x.resendCooldownUntil), lockedUntil: x.lockedUntil ? iso(x.lockedUntil) : undefined })),
   } as DatabaseSchema;
 }
@@ -79,6 +81,7 @@ export async function persistRelationalState(prisma: PrismaClient, data: Databas
         userIds.add(listing.sellerId);
       }
     }
+    await t.consentRecord.deleteMany();
     await t.complaintAttachment.deleteMany(); await t.notification.deleteMany(); await t.complaint.deleteMany();
     await t.exchangeListing.deleteMany(); await t.customerAchievement.deleteMany(); await t.rewardRedemption.deleteMany();
     await t.rewardCatalogItem.deleteMany();
@@ -87,7 +90,8 @@ export async function persistRelationalState(prisma: PrismaClient, data: Databas
     await t.pricingRule.deleteMany(); await t.wasteType.deleteMany(); await t.address.deleteMany();
     await t.customerProfile.deleteMany(); await t.otpRecord.deleteMany(); await t.collector.deleteMany();
     await t.exchangeHub.deleteMany(); await t.achievement.deleteMany(); await t.user.deleteMany();
-    await t.user.createMany({ data: users.map((x) => ({ id: x.id, phone: x.phone, role: x.role, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) })) });
+    await t.user.createMany({ data: users.map((x) => ({ id: x.id, phone: x.phone, role: x.role, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt), erasedAt: x.erasedAt ? date(x.erasedAt) : null })) });
+    await t.consentRecord.createMany({ data: data.consentRecords.filter((c) => userIds.has(c.userId)).map((x) => ({ id: x.id, userId: x.userId, purpose: x.purpose, granted: x.granted, noticeVersion: x.noticeVersion, source: x.source, createdAt: date(x.createdAt) })) });
     await t.customerProfile.createMany({ data: data.customerProfiles.map((x) => ({ ...x, onboardingCompletedAt: x.onboardingCompletedAt ? date(x.onboardingCompletedAt) : null })) });
     await t.address.createMany({ data: data.addresses.map((x) => ({ ...x, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt ?? x.createdAt) })) });
     await t.wasteType.createMany({ data: data.wasteTypes });

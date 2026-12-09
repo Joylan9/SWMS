@@ -13,14 +13,14 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
   size = 'md',
   loading = false,
-  pill = true,
+  pill = false,
   disabled,
   type = 'button',
   className = '',
   ...props
 }) => {
   const baseClasses =
-    'inline-flex items-center justify-center font-bold transition-all duration-200 active:scale-[0.98] select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 min-h-[44px]';
+    'inline-flex items-center justify-center font-semibold transition-colors duration-150 active:scale-[0.98] select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 min-h-[44px]';
 
   const sizeClasses = {
     sm: 'text-xs px-3.5 py-1.5 h-9 min-h-[36px]',
@@ -29,16 +29,16 @@ export const Button: React.FC<ButtonProps> = ({
   }[size];
 
   const variantClasses = {
-    primary: 'bg-[#3E8E41] hover:bg-[#2E7031] text-white shadow-sm hover:shadow-md',
-    accent: 'bg-[#8BC83F] hover:bg-[#7cb934] text-[#16181D] shadow-sm font-extrabold',
-    secondary: 'bg-white hover:bg-[#F0EDE6] text-[#16181D] border border-[#E6E1D6]',
-    outline: 'bg-transparent border-2 border-[#3E8E41] text-[#3E8E41] hover:bg-[#E8F5D8]',
-    danger: 'bg-red-500 hover:bg-red-600 text-white',
-    ghost: 'bg-transparent hover:bg-black/5 text-[#6B7280] hover:text-[#16181D]',
-    gold: 'bg-[#F5C518] hover:bg-[#e0b212] text-[#16181D] font-extrabold shadow-sm',
+    primary: 'bg-[#0E7C57] hover:bg-[#095C41] text-white',
+    accent: 'bg-[#D8B25C] hover:bg-[#C79F48] text-[#0F1B15]',
+    secondary: 'bg-white hover:bg-[#F6F2E9] text-[#0F1B15] border border-[#E7DFCD]',
+    outline: 'bg-transparent border border-[#0E7C57] text-[#0E7C57] hover:bg-[#E4F1EA]',
+    danger: 'bg-red-700 hover:bg-red-800 text-white',
+    ghost: 'bg-transparent hover:bg-black/5 text-[#5C6A62] hover:text-[#0F1B15]',
+    gold: 'bg-[#D8B25C] hover:bg-[#C79F48] text-[#0F1B15]',
   }[variant];
 
-  const radiusClass = pill ? 'rounded-full' : 'rounded-2xl';
+  const radiusClass = pill ? 'rounded-full' : 'rounded-lg';
 
   return (
     <button
@@ -50,7 +50,7 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <>
           <Loader2 className="w-4 h-4 mr-2 animate-spin shrink-0" />
-          <span>Processing...</span>
+          <span>Please wait</span>
         </>
       ) : (
         children

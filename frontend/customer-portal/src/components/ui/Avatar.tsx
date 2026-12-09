@@ -10,7 +10,7 @@ interface AvatarProps {
 
 export const Avatar: React.FC<AvatarProps> = ({
   name = 'Citizen',
-  color = '#3E8E41',
+  color = '#0E7C57',
   size = 'md',
   photoUrl,
   className = '',

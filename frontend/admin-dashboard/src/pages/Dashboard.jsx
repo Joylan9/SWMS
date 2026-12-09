@@ -69,7 +69,7 @@ export default function Dashboard() {
         className="analytics-grid"
       >
         <PickupAnalytics />
-        <WasteDistribution />
+        <WasteDistribution data={stats?.wasteDistribution} />
       </div>
 
       {/* 4. Live Pickup Activity with real pickups */}
@@ -88,7 +88,7 @@ export default function Dashboard() {
         }}
         className="bottom-grid"
       >
-        <RecentActivity />
+        <RecentActivity events={stats?.recentActivity} />
         <CollectorOverview />
       </div>
     </motion.div>

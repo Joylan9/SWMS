@@ -60,11 +60,11 @@ const PickupMap = forwardRef(function PickupMap(
         html: `
           <div style="
             width: 38px; height: 38px; border-radius: 50% 50% 50% 0;
-            background: linear-gradient(135deg, #3E8E41, #8BC83F);
+            background: #0E7C57;
             border: 3px solid #ffffff; box-shadow: 0 4px 14px rgba(62,142,65,0.45);
             transform: rotate(-45deg); display: flex; align-items: center; justify-content: center;
           ">
-            <span style="transform: rotate(45deg); font-size: 16px;">📦</span>
+            <span style="transform: rotate(45deg); display: flex;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
           </div>
         `,
         iconSize: [38, 38],
@@ -83,11 +83,11 @@ const PickupMap = forwardRef(function PickupMap(
         html: `
           <div style="
             width: 38px; height: 38px; border-radius: 50%;
-            background: #1A1B20; border: 3px solid #8BC83F;
+            background: #0A1510; border: 3px solid #D8B25C;
             box-shadow: 0 4px 14px rgba(0,0,0,0.3);
-            display: flex; align-items: center; justify-content: center; font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
           ">
-            🚚
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D8B25C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
           </div>
         `,
         iconSize: [38, 38],
@@ -100,7 +100,7 @@ const PickupMap = forwardRef(function PickupMap(
 
       if (customerLocation) {
         routeLine.current = L.polyline([collectorLocation, customerLocation], {
-          color: '#3E8E41',
+          color: '#0E7C57',
           weight: 4,
           opacity: 0.8,
           dashArray: '8, 6',
@@ -122,7 +122,7 @@ const PickupMap = forwardRef(function PickupMap(
   }, [customerLocation, collectorLocation, collectorName]);
 
   return (
-    <div ref={containerRef} className={`rounded-3xl overflow-hidden border border-[#E6E1D6] ${className}`} />
+    <div ref={containerRef} className={`rounded-3xl overflow-hidden border border-[#E7DFCD] ${className}`} />
   );
 });
 

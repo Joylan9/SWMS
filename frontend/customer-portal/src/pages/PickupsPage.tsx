@@ -21,6 +21,7 @@ import { Modal } from '../components/ui/Modal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Pickup } from '../lib/types';
 import { api } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { useToast } from '../components/ui/Toast';
 
 interface PickupsPageProps {
@@ -93,11 +94,11 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
               signature: response.razorpay_signature,
               pickupId: pickup.id,
             });
-            success('Payment Successful! 💳', 'Receipt generated.');
+            success('Payment Successful!', 'Receipt generated.');
             onRefreshPickups();
             setSelectedPickup(null);
           },
-          theme: { color: '#3E8E41' },
+          theme: { color: '#0E7C57' },
         });
         rzp.open();
       } else {
@@ -108,7 +109,7 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
           signature: 'simulated_valid_signature',
           pickupId: pickup.id,
         });
-        success('Payment Verified! 💳', `₹${(order.amountMinor / 100).toFixed(2)} marked as PAID.`);
+        success('Payment Verified!', `₹${(order.amountMinor / 100).toFixed(2)} marked as PAID.`);
         onRefreshPickups();
         if (selectedPickup) {
           setSelectedPickup({ ...selectedPickup, paymentStatus: 'SUCCESS' });
@@ -126,10 +127,10 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
       {/* Header and Schedule Action Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#16181D] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#0F1B15] tracking-tight">
             Doorstep Pickups
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#5C6A62] mt-0.5">
             Manage scheduled pickups, live collector dispatches, and collection receipts.
           </p>
         </div>
@@ -144,7 +145,7 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {[
           { id: 'all', label: 'All Pickups' },
-          { id: 'active', label: 'Active Live 🚚' },
+          { id: 'active', label: 'Active Live' },
           { id: 'upcoming', label: 'Upcoming' },
           { id: 'history', label: 'History / Completed' },
         ].map((tab) => {
@@ -155,8 +156,8 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
               onClick={() => setActiveTab(tab.id as any)}
               className={`px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 isSelected
-                  ? 'bg-[#1A1B20] text-white shadow-sm'
-                  : 'bg-white text-[#6B7280] hover:text-[#16181D] border border-[#E6E1D6]'
+                  ? 'bg-[#0A1510] text-white shadow-sm'
+                  : 'bg-white text-[#5C6A62] hover:text-[#0F1B15] border border-[#E7DFCD]'
               }`}
             >
               {tab.label}
@@ -168,7 +169,6 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
       {/* Pickups List */}
       {filteredPickups.length === 0 ? (
         <EmptyState
-          icon="📦"
           title="No pickups found in this view"
           description="Schedule a doorstep collection for recyclable plastic, paper, e-waste, metal, or glass."
           actionLabel="Schedule Doorstep Pickup"
@@ -184,32 +184,32 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
                 key={p.id}
                 hover
                 onClick={() => setSelectedPickup(p)}
-                className="p-5 flex flex-col justify-between cursor-pointer border-2 hover:border-[#3E8E41]/30"
+                className="p-5 flex flex-col justify-between cursor-pointer border-2 hover:border-[#0E7C57]/30"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-mono font-bold text-[#6B7280]">
+                    <span className="text-xs font-mono font-bold text-[#5C6A62]">
                       #{p.id.slice(-8).toUpperCase()}
                     </span>
                     <StatusBadge status={p.status} />
                   </div>
 
                   {/* Summary of Items */}
-                  <h3 className="text-base font-black text-[#16181D] mb-1 leading-snug">
+                  <h3 className="text-base font-black text-[#0F1B15] mb-1 leading-snug">
                     {p.pricingSnapshot?.items
                       ?.map((i) => `${i.numberOfBags}x ${i.wasteTypeName}`)
                       .join(' • ')}
                   </h3>
 
-                  <div className="bg-[#F0EDE6] p-3 rounded-2xl text-xs space-y-1.5 my-3">
-                    <div className="flex items-center gap-1.5 text-[#16181D] font-bold">
-                      <Calendar className="w-3.5 h-3.5 text-[#3E8E41]" />
-                      <span>{p.scheduledDate}</span>
+                  <div className="bg-[#F6F2E9] p-3 rounded-2xl text-xs space-y-1.5 my-3">
+                    <div className="flex items-center gap-1.5 text-[#0F1B15] font-bold">
+                      <Calendar className="w-3.5 h-3.5 text-[#0E7C57]" />
+                      <span>{formatDate(p.scheduledDate)}</span>
                       <span className="text-gray-400">•</span>
-                      <Clock className="w-3.5 h-3.5 text-[#3E8E41]" />
+                      <Clock className="w-3.5 h-3.5 text-[#0E7C57]" />
                       <span>{p.scheduledSlot}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-[#6B7280] truncate">
+                    <div className="flex items-center gap-1.5 text-[#5C6A62] truncate">
                       <MapPin className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{p.addressSnapshot?.formatted}</span>
                     </div>
@@ -218,8 +218,8 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
 
                 <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                   <div>
-                    <span className="text-[11px] text-[#6B7280] block">Tariff Total</span>
-                    <span className="text-lg font-black text-[#16181D]">
+                    <span className="text-[11px] text-[#5C6A62] block">Tariff Total</span>
+                    <span className="text-lg font-black text-[#0F1B15]">
                       ₹{(p.totalAmountMinor / 100).toFixed(2)}
                     </span>
                   </div>
@@ -233,10 +233,10 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
                         }}
                         variant="primary"
                         size="sm"
-                        className="font-black animate-pulse shadow-sm"
+                        className="font-semibold"
                       >
                         <Truck className="w-4 h-4 mr-1.5" />
-                        <span>Live Track 🚚</span>
+                        <span>Live Track</span>
                       </Button>
                     ) : (
                       <Button variant="secondary" size="sm">
@@ -262,9 +262,9 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
         >
           <div className="space-y-6">
             {/* Status and Actions Banner */}
-            <div className="flex items-center justify-between p-4 bg-[#F0EDE6] rounded-2xl border border-[#E6E1D6]">
+            <div className="flex items-center justify-between p-4 bg-[#F6F2E9] rounded-2xl border border-[#E7DFCD]">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6A62] block">
                   Collection Status
                 </span>
                 <div className="mt-1">
@@ -294,28 +294,28 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
             {/* Itemized Pricing Snapshot (Frozen at time of booking) */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-black uppercase text-[#16181D]">
+                <h4 className="text-xs font-black uppercase text-[#0F1B15]">
                    BILL SUMMARY
                 </h4>
-                <span className="text-[10px] text-[#3E8E41] font-bold">As of booking</span>
+                <span className="text-[10px] text-[#0E7C57] font-bold">As of booking</span>
               </div>
-              <div className="border border-[#E6E1D6] rounded-2xl overflow-hidden divide-y divide-gray-100 text-xs">
+              <div className="border border-[#E7DFCD] rounded-2xl overflow-hidden divide-y divide-gray-100 text-xs">
                 {selectedPickup.pricingSnapshot?.items?.map((item, idx) => (
                   <div key={idx} className="p-3.5 flex items-center justify-between bg-white">
                     <div>
-                      <span className="font-bold text-[#16181D] block">{item.wasteTypeName}</span>
-                      <span className="text-[11px] text-[#6B7280]">
+                      <span className="font-bold text-[#0F1B15] block">{item.wasteTypeName}</span>
+                      <span className="text-[11px] text-[#5C6A62]">
                         {item.numberOfBags} bags × ₹{(item.unitPriceMinor / 100).toFixed(2)} ({item.bagSize})
                       </span>
                     </div>
-                    <span className="font-mono font-black text-[#16181D]">
+                    <span className="font-mono font-black text-[#0F1B15]">
                       ₹{(item.lineTotalMinor / 100).toFixed(2)}
                     </span>
                   </div>
                 ))}
-                <div className="p-4 bg-[#F0EDE6] flex items-center justify-between font-black text-sm">
+                <div className="p-4 bg-[#F6F2E9] flex items-center justify-between font-black text-sm">
                   <span>Grand Total</span>
-                  <span className="text-[#3E8E41] text-base">
+                  <span className="text-[#0E7C57] text-base">
                     ₹{(selectedPickup.totalAmountMinor / 100).toFixed(2)}
                   </span>
                 </div>
@@ -324,15 +324,15 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
 
             {/* Address and Slot */}
             <div className="space-y-2 text-xs">
-              <span className="font-black text-[#16181D] uppercase block">Location & Schedule</span>
+              <span className="font-black text-[#0F1B15] uppercase block">Location & Schedule</span>
               <div className="p-3.5 bg-gray-50 rounded-2xl space-y-1 border border-gray-200">
-                <div className="flex items-center gap-1.5 font-bold text-[#16181D]">
-                  <Calendar className="w-3.5 h-3.5 text-[#3E8E41]" />
+                <div className="flex items-center gap-1.5 font-bold text-[#0F1B15]">
+                  <Calendar className="w-3.5 h-3.5 text-[#0E7C57]" />
                   <span>
-                    {selectedPickup.scheduledDate} • {selectedPickup.scheduledSlot}
+                    {formatDate(selectedPickup.scheduledDate)} • {selectedPickup.scheduledSlot}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[#6B7280]">
+                <div className="flex items-center gap-1.5 text-[#5C6A62]">
                   <MapPin className="w-3.5 h-3.5" />
                   <span>{selectedPickup.addressSnapshot?.formatted}</span>
                 </div>
@@ -345,9 +345,9 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
             </div>
 
             {/* Payment Status & Pay Now Button */}
-            <div className="p-4 bg-white border border-[#E6E1D6] rounded-2xl flex items-center justify-between">
+            <div className="p-4 bg-white border border-[#E7DFCD] rounded-2xl flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold text-[#6B7280] uppercase block">Payment</span>
+                <span className="text-[10px] font-bold text-[#5C6A62] uppercase block">Payment</span>
                 <div className="mt-1">
                   <PaymentStatusBadge
                     status={selectedPickup.paymentStatus}
@@ -394,7 +394,7 @@ export const PickupsPage: React.FC<PickupsPageProps> = ({
                   setSelectedPickup(null);
                   onOpenComplaints(id);
                 }}
-                className="text-xs font-bold text-[#3E8E41] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-[#0E7C57] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <HelpCircle className="w-4 h-4" />
                 <span>Raise an Issue</span>

@@ -23,6 +23,7 @@ import {
   Notification,
   Complaint,
   OtpRecord,
+  ConsentRecord,
 } from './types';
 import {
   INITIAL_WASTE_TYPES,
@@ -55,6 +56,7 @@ export interface DatabaseSchema {
   notifications: Notification[];
   complaints: Complaint[];
   otpRecords: OtpRecord[];
+  consentRecords: ConsentRecord[];
 }
 
 const DB_FILE = path.resolve(
@@ -123,6 +125,7 @@ function initializeFreshData(): DatabaseSchema {
     notifications: defaultUserData.notifications,
     complaints: defaultUserData.complaints,
     otpRecords: [],
+    consentRecords: [],
   };
 }
 
@@ -245,6 +248,7 @@ function normalizeState(value: unknown): DatabaseSchema {
     notifications: state.notifications ?? [],
     complaints: state.complaints ?? [],
     otpRecords: state.otpRecords ?? [],
+    consentRecords: state.consentRecords ?? [],
   };
 }
 

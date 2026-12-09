@@ -16,8 +16,8 @@ import InstallPrompt from './pwa/InstallPrompt';
 function PlaceholderPage({ title, description }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 400, gap: 12 }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827' }}>{title}</h1>
-      <p style={{ fontSize: 14, color: '#6B7280' }}>{description}</p>
+      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0F1B15' }}>{title}</h1>
+      <p style={{ fontSize: 14, color: '#5C6A62' }}>{description}</p>
     </div>
   );
 }

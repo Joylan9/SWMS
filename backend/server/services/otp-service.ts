@@ -68,10 +68,11 @@ export async function requestPhoneOtp(phone: string): Promise<{
   };
 }
 
-export function verifyPhoneOtp(phone: string, inputCode: string): {
+/** Checks and consumes a login code. Does not create or look up any account. */
+export function checkPhoneOtp(phone: string, inputCode: string): {
   success: boolean;
   message: string;
-  userId?: string;
+  phone: string;
 } {
   let cleanPhone = phone.trim().replace(/\s+/g, '');
   if (!cleanPhone.startsWith('+91')) {
@@ -80,23 +81,23 @@ export function verifyPhoneOtp(phone: string, inputCode: string): {
 
   const record = db.otpRecords.find((r) => r.phone === cleanPhone);
   if (!record) {
-    return { success: false, message: 'No active OTP found. Please request a new code.' };
+    return { success: false, message: 'No active OTP found. Please request a new code.', phone: cleanPhone };
   }
 
   const now = new Date();
   if (new Date(record.expiresAt) < now) {
-    return { success: false, message: 'OTP has expired. Please request a new code.' };
+    return { success: false, message: 'OTP has expired. Please request a new code.', phone: cleanPhone };
   }
 
   if (record.attempts >= 5) {
-    return { success: false, message: 'Too many failed attempts. Please request a new OTP.' };
+    return { success: false, message: 'Too many failed attempts. Please request a new OTP.', phone: cleanPhone };
   }
 
   const inputHash = hashOtp(inputCode.trim());
   if (record.codeHash !== inputHash) {
     record.attempts += 1;
     dbManager.persist();
-    return { success: false, message: `Invalid code. ${5 - record.attempts} attempts remaining.` };
+    return { success: false, message: `Invalid code. ${5 - record.attempts} attempts remaining.`, phone: cleanPhone };
   }
 
   // Clear OTP record
@@ -104,6 +105,19 @@ export function verifyPhoneOtp(phone: string, inputCode: string): {
   if (idx > -1) {
     db.otpRecords.splice(idx, 1);
   }
+
+  return { success: true, message: 'Verified', phone: cleanPhone };
+}
+
+export function verifyPhoneOtp(phone: string, inputCode: string): {
+  success: boolean;
+  message: string;
+  userId?: string;
+} {
+  const checked = checkPhoneOtp(phone, inputCode);
+  if (!checked.success) return { success: false, message: checked.message };
+  const cleanPhone = checked.phone;
+  const now = new Date();
 
   // Find or create User
   let user = db.users.find((u) => u.phone === cleanPhone);

@@ -45,7 +45,7 @@ export function OTPModal({ isOpen, onClose, pickupId, onVerified }) {
       const res = await verifyDoorstepOtp(pickupId, code);
       if (res.success) {
         setDone(true);
-        success('PIN Verified! ✅', 'Doorstep verification complete.');
+        success('PIN verified', 'Doorstep verification complete.');
         setTimeout(() => { setDone(false); setDigits(['','','','']); onVerified(); }, 1200);
       } else {
         error('Wrong PIN', res.message || 'Please check the code and try again.');
@@ -65,16 +65,16 @@ export function OTPModal({ isOpen, onClose, pickupId, onVerified }) {
     <Modal isOpen={isOpen} onClose={onClose} title="Enter Customer PIN" maxWidth="sm">
       {done ? (
         <div className="flex flex-col items-center py-8 gap-4">
-          <div className="w-20 h-20 rounded-full bg-[#E8F5D8] flex items-center justify-center">
-            <CheckCircle2 className="w-10 h-10 text-[#3E8E41]" />
+          <div className="w-20 h-20 rounded-full bg-[#E4F1EA] flex items-center justify-center">
+            <CheckCircle2 className="w-10 h-10 text-[#0E7C57]" />
           </div>
-          <p className="text-lg font-black text-[#16181D]">Verified!</p>
+          <p className="text-lg font-black text-[#0F1B15]">Verified!</p>
         </div>
       ) : (
         <div className="space-y-6">
           <div className="text-center">
-            <p className="text-sm text-[#6B7280] leading-relaxed">
-              Ask the customer to show their <span className="font-black text-[#16181D]">4-digit verification PIN</span> from their SWMS app and enter it below.
+            <p className="text-sm text-[#5C6A62] leading-relaxed">
+              Ask the customer to show their <span className="font-black text-[#0F1B15]">4-digit verification PIN</span> from their SWMS app and enter it below.
             </p>
           </div>
 
@@ -90,7 +90,7 @@ export function OTPModal({ isOpen, onClose, pickupId, onVerified }) {
                 value={d}
                 onChange={(e) => handleChange(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
-                className="w-14 h-16 text-center text-2xl font-black text-[#16181D] bg-white border-2 border-[#E6E1D6] rounded-2xl focus:border-[#3E8E41] focus:ring-4 focus:ring-[#8BC83F]/20 focus:outline-none transition-all shadow-sm"
+                className="w-14 h-16 text-center text-2xl font-black text-[#0F1B15] bg-white border-2 border-[#E7DFCD] rounded-2xl focus:border-[#0E7C57] focus:ring-4 focus:ring-[#D8B25C]/20 focus:outline-none transition-all shadow-sm"
               />
             ))}
           </div>
@@ -107,7 +107,7 @@ export function OTPModal({ isOpen, onClose, pickupId, onVerified }) {
             Verify PIN
           </Button>
 
-          <p className="text-center text-xs text-[#6B7280]">
+          <p className="text-center text-xs text-[#5C6A62]">
             The PIN expires 30 minutes after the collector arrives.
           </p>
         </div>

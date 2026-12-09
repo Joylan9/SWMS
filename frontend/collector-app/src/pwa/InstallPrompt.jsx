@@ -36,8 +36,8 @@ function InstallPrompt({
     aria-label="Install the SWMS app"
     className={"swms-install-in fixed inset-x-0 z-[70] p-3 sm:inset-x-auto sm:right-5 sm:w-[24rem] sm:p-0 " + (bottomNav ? "bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-5" : "bottom-[env(safe-area-inset-bottom)] sm:bottom-5")}
   >
-      <div className="relative overflow-hidden rounded-3xl bg-[#16181D] text-white shadow-2xl ring-1 ring-white/10">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#3E8E41]/40 blur-3xl" />
+      <div className="relative overflow-hidden rounded-3xl bg-[#0F1B15] text-white shadow-2xl ring-1 ring-white/10">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#0E7C57]/40 blur-3xl" />
         <button
     onClick={close}
     aria-label="Not now"
@@ -70,7 +70,7 @@ function InstallPrompt({
           </ol> : <div className="relative flex gap-2 px-5 pb-5">
             <button
     onClick={onInstall}
-    className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#3E8E41] px-4 py-3 text-sm font-black hover:bg-[#4FA652] active:scale-[.98] transition cursor-pointer"
+    className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#0E7C57] px-4 py-3 text-sm font-black hover:bg-[#17936A] active:scale-[.98] transition cursor-pointer"
   >
               <Download className="h-4 w-4" />
               {platform === "ios" || !canPrompt ? "Show me how" : "Install app"}

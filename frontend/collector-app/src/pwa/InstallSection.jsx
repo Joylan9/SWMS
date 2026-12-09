@@ -19,8 +19,8 @@ function InstallSection() {
   const [tab, setTab] = useState(guideIdForPlatform(platform));
   const guide = guideFor(tab, browser);
   const nativeHere = canPrompt && tab === guideIdForPlatform(platform);
-  return <section id="install" className="overflow-hidden rounded-3xl border border-[#E6E1D6] bg-white shadow-sm" aria-labelledby="install-title">
-      <div className="relative bg-gradient-to-br from-[#16181D] to-[#2A6B2E] p-6 text-white">
+  return <section id="install" className="overflow-hidden rounded-3xl border border-[#E7DFCD] bg-white shadow-sm" aria-labelledby="install-title">
+      <div className="relative bg-gradient-to-br from-[#0F1B15] to-[#2A6B2E] p-6 text-white">
         <div className="flex items-center gap-4">
           <img src="/icons/pwa-192.png" alt="" className="h-16 w-16 rounded-2xl shadow-xl" />
           <div>
@@ -36,21 +36,21 @@ function InstallSection() {
       </div>
 
       <div className="grid gap-3 p-5 sm:grid-cols-3">
-        {BENEFITS.map(({ icon: Icon, title, text }) => <div key={title} className="rounded-2xl bg-[#E8F5D8]/60 p-4">
-            <Icon className="h-5 w-5 text-[#2E7031]" />
-            <p className="mt-2 text-sm font-black text-[#16181D]">{title}</p>
-            <p className="text-xs text-[#6B7280]">{text}</p>
+        {BENEFITS.map(({ icon: Icon, title, text }) => <div key={title} className="rounded-2xl bg-[#E4F1EA]/60 p-4">
+            <Icon className="h-5 w-5 text-[#095C41]" />
+            <p className="mt-2 text-sm font-black text-[#0F1B15]">{title}</p>
+            <p className="text-xs text-[#5C6A62]">{text}</p>
           </div>)}
       </div>
 
       <div className="px-5">
-        <div role="tablist" aria-label="Choose your device" className="flex gap-1 overflow-x-auto rounded-2xl bg-[#F0EDE6] p-1">
+        <div role="tablist" aria-label="Choose your device" className="flex gap-1 overflow-x-auto rounded-2xl bg-[#F6F2E9] p-1">
           {TABS.map(({ id, icon: Icon }) => <button
     key={id}
     role="tab"
     aria-selected={tab === id}
     onClick={() => setTab(id)}
-    className={"flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-bold transition cursor-pointer " + (tab === id ? "bg-white text-[#16181D] shadow-sm" : "text-[#6B7280] hover:text-[#16181D]")}
+    className={"flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-bold transition cursor-pointer " + (tab === id ? "bg-white text-[#0F1B15] shadow-sm" : "text-[#5C6A62] hover:text-[#0F1B15]")}
   >
               <Icon className="h-4 w-4" />
               {guideFor(id, browser).label}
@@ -60,8 +60,8 @@ function InstallSection() {
 
       <div className="p-5" role="tabpanel">
         <ol className="space-y-3">
-          {guide.steps.map((s, i) => <li key={s} className="flex gap-3 text-sm text-[#16181D]">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#3E8E41] text-xs font-black text-white">
+          {guide.steps.map((s, i) => <li key={s} className="flex gap-3 text-sm text-[#0F1B15]">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0E7C57] text-xs font-black text-white">
                 {i + 1}
               </span>
               <span className="pt-0.5">{s}</span>
@@ -71,17 +71,17 @@ function InstallSection() {
         <div className="mt-5">
           {tab === "apk" ? APK_URL ? <a
     href={APK_URL}
-    className="inline-flex items-center gap-2 rounded-2xl bg-[#3E8E41] px-5 py-3 text-sm font-black text-white hover:bg-[#2E7031]"
+    className="inline-flex items-center gap-2 rounded-2xl bg-[#0E7C57] px-5 py-3 text-sm font-black text-white hover:bg-[#095C41]"
   >
                 <Download className="h-4 w-4" /> Download APK
-              </a> : <p className="rounded-2xl bg-[#F0EDE6] p-3 text-sm text-[#6B7280]">
+              </a> : <p className="rounded-2xl bg-[#F6F2E9] p-3 text-sm text-[#5C6A62]">
                 The APK download link will appear here once it is published.
               </p> : nativeHere ? <button
     onClick={() => install()}
-    className="inline-flex items-center gap-2 rounded-2xl bg-[#3E8E41] px-5 py-3 text-sm font-black text-white hover:bg-[#2E7031] active:scale-[.98] transition cursor-pointer"
+    className="inline-flex items-center gap-2 rounded-2xl bg-[#0E7C57] px-5 py-3 text-sm font-black text-white hover:bg-[#095C41] active:scale-[.98] transition cursor-pointer"
   >
               <Download className="h-4 w-4" /> Install app
-            </button> : installed ? null : <p className="text-xs text-[#6B7280]">
+            </button> : installed ? null : <p className="text-xs text-[#5C6A62]">
               {tab === guideIdForPlatform(platform) ? "Your browser does not offer one-tap install here. Use the steps above." : "Open this page on that device to install it there."}
             </p>}
         </div>

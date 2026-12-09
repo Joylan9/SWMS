@@ -150,10 +150,10 @@ export const LeafletMap = forwardRef<LeafletMapHandle, LeafletMapProps>(({
       html: `
         <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer;">
           <div style="background-color: #166534; color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 3px solid white; box-shadow: 0 4px 14px rgba(0,0,0,0.35); transition: transform 0.2s ease;">
-            🏠
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
           </div>
           <div style="background: rgba(22, 101, 52, 0.9); color: white; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 9999px; margin-top: 3px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-            Your Doorstep
+            Your address
           </div>
         </div>
       `,
@@ -218,7 +218,7 @@ export const LeafletMap = forwardRef<LeafletMapHandle, LeafletMapProps>(({
         routeLineRef.current.setLatLngs(polylineCoords);
       } else {
         routeLineRef.current = L.polyline(polylineCoords, {
-          color: '#3E8E41',
+          color: '#0E7C57',
           weight: 4.5,
           opacity: 0.95,
           lineCap: 'round',
@@ -260,11 +260,11 @@ export const LeafletMap = forwardRef<LeafletMapHandle, LeafletMapProps>(({
       html: `
         <div style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
           <!-- Heading direction cone/pointer -->
-          <div class="heading-cone" style="position: absolute; top: -6px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 8px solid #8BC83F; transform-origin: 50% 28px; transform: rotate(${headingDeg}deg); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));"></div>
+          <div class="heading-cone" style="position: absolute; top: -6px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 8px solid #D8B25C; transform-origin: 50% 28px; transform: rotate(${headingDeg}deg); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));"></div>
           
           <!-- Vehicle circular badge -->
-          <div class="vehicle-badge" style="width: 38px; height: 38px; border-radius: 50%; background: #1A1B20; border: 3px solid #8BC83F; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.4); transform: rotate(${headingDeg}deg); transition: transform 0.15s ease;">
-            <span class="vehicle-emoji" style="font-size: 19px; line-height: 1; transform: rotate(-${headingDeg}deg);">🚚</span>
+          <div class="vehicle-badge" style="width: 38px; height: 38px; border-radius: 50%; background: #0A1510; border: 3px solid #D8B25C; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.4); transform: rotate(${headingDeg}deg); transition: transform 0.15s ease;">
+            <span class="vehicle-emoji" style="display: flex; transform: rotate(-${headingDeg}deg);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D8B25C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span>
           </div>
 
           <!-- Pulsing radar glow -->
@@ -297,7 +297,7 @@ export const LeafletMap = forwardRef<LeafletMapHandle, LeafletMapProps>(({
   }, [className]);
 
   return (
-    <div className={`relative overflow-hidden rounded-3xl border border-[#E6E1D6] shadow-inner ${className}`}>
+    <div className={`relative overflow-hidden rounded-3xl border border-[#E7DFCD] shadow-inner ${className}`}>
       <div ref={containerRef} className="h-full w-full" />
     </div>
   );

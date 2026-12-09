@@ -10,7 +10,7 @@ export default function DashboardLayout({ children, activeNav, setActiveNav, onL
   const sidebarWidth = collapsed ? 64 : 232;
 
   return (
-    <div style={{ minHeight: '100vh', background: dark ? '#0F1117' : '#F8F9FA' }}>
+    <div style={{ minHeight: '100vh', background: dark ? '#0F1117' : '#F6F2E9' }}>
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}

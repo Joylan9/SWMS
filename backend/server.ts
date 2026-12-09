@@ -4,6 +4,7 @@ import fs from 'fs';
 import dotenv from 'dotenv';
 import { apiRouter } from './server/routes';
 import { adminRouter } from './server/admin-routes';
+import { purgeExpiredData } from './server/services/privacy-service';
 
 dotenv.config();
 
@@ -43,6 +44,10 @@ async function startServer() {
       console.warn(`Customer portal build not found at ${distPath}; serving API only.`);
     }
   }
+
+  // Storage limitation (DPDP): clear expired login codes, doorstep PINs and old notifications now and hourly.
+  purgeExpiredData();
+  setInterval(() => purgeExpiredData(), 60 * 60 * 1000).unref();
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 SWMS API running on http://0.0.0.0:${PORT}`);

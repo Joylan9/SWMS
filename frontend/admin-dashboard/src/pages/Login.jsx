@@ -38,7 +38,7 @@ export default function Login({ onLoginSuccess }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #F8FAFC 100%)',
+        background: 'linear-gradient(135deg, #E4F1EA 0%, #ECFDF5 50%, #F8FAFC 100%)',
         padding: 20,
         fontFamily: 'Inter, system-ui, sans-serif',
       }}
@@ -53,7 +53,7 @@ export default function Login({ onLoginSuccess }) {
           background: '#FFFFFF',
           borderRadius: 20,
           boxShadow: '0 20px 40px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04)',
-          border: '1px solid #E5E7EB',
+          border: '1px solid #E7DFCD',
           padding: '36px 32px',
         }}
       >
@@ -63,7 +63,7 @@ export default function Login({ onLoginSuccess }) {
               width: 52,
               height: 52,
               borderRadius: 14,
-              background: 'linear-gradient(135deg, #16A34A 0%, #22C55E 100%)',
+              background: 'linear-gradient(135deg, #0E7C57 0%, #0E7C57 100%)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -73,10 +73,10 @@ export default function Login({ onLoginSuccess }) {
           >
             <Leaf size={26} color="#FFFFFF" strokeWidth={2.5} />
           </div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', margin: 0 }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0F1B15', margin: 0 }}>
             SWMS Admin Portal
           </h1>
-          <p style={{ fontSize: 13, color: '#6B7280', marginTop: 6, marginBottom: 0 }}>
+          <p style={{ fontSize: 13, color: '#5C6A62', marginTop: 6, marginBottom: 0 }}>
             Smart Waste Management & Resource Tracking
           </p>
         </div>
@@ -120,7 +120,7 @@ export default function Login({ onLoginSuccess }) {
             <div style={{ position: 'relative' }}>
               <Mail
                 size={17}
-                color="#9CA3AF"
+                color="#6B756E"
                 style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
               />
               <input
@@ -160,7 +160,7 @@ export default function Login({ onLoginSuccess }) {
             <div style={{ position: 'relative' }}>
               <Lock
                 size={17}
-                color="#9CA3AF"
+                color="#6B756E"
                 style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
               />
               <input
@@ -190,7 +190,7 @@ export default function Login({ onLoginSuccess }) {
               marginTop: 8,
               padding: '12px 20px',
               borderRadius: 10,
-              background: loading ? '#9CA3AF' : 'linear-gradient(135deg, #16A34A 0%, #15803D 100%)',
+              background: loading ? '#6B756E' : 'linear-gradient(135deg, #0E7C57 0%, #095C41 100%)',
               color: '#FFFFFF',
               fontWeight: 600,
               fontSize: 14,

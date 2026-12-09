@@ -3,6 +3,7 @@ import request from 'supertest';
 import { createApp } from '../../server';
 import { db, dbManager } from '../../server/db';
 import jwt from 'jsonwebtoken';
+import { customerAuthHeader } from '../helpers';
 
 const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'admin-dev-secret-change-in-prod';
 
@@ -274,7 +275,7 @@ describe('GROUP 2: Auth and Security', () => {
     // Customer 2 tries to fetch Customer 1's pickup
     const forbiddenRes = await request(app)
       .get(`/api/pickups/${cust1Pickup!.id}`)
-      .set('x-user-id', customer2.id);
+      .set('Authorization', customerAuthHeader(customer2.id));
 
     // Endpoint must return 404 to avoid leaking existence of other customer's pickup
     expect(forbiddenRes.status).toBe(404);
@@ -282,7 +283,7 @@ describe('GROUP 2: Auth and Security', () => {
     // Customer 2 fetches /api/pickups -> should NOT contain customer 1's pickups
     const listRes = await request(app)
       .get('/api/pickups')
-      .set('x-user-id', customer2.id);
+      .set('Authorization', customerAuthHeader(customer2.id));
 
     expect(listRes.status).toBe(200);
     const returnedPickups = listRes.body;

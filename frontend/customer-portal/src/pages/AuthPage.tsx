@@ -1,283 +1,191 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Phone, ArrowRight, ShieldCheck, RefreshCw, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { PhoneInput } from '../components/ui/Input';
-import { api, setActiveUserId } from '../lib/api';
+import { Logo } from '../components/brand/Logo';
+import { api, setToken } from '../lib/api';
 import { useToast } from '../components/ui/Toast';
 
 interface AuthPageProps {
   onSuccess: (userId: string, needsOnboarding: boolean) => void;
 }
 
-export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
-  const { toast, success, error } = useToast();
-  const [step, setStep] = useState<'PHONE' | 'OTP'>('PHONE');
-  const [phone, setPhone] = useState<string>('9876543210');
-  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '']);
-  const [demoCode, setDemoCode] = useState<string>('1234');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [countdown, setCountdown] = useState<number>(30);
-  const [canResend, setCanResend] = useState<boolean>(false);
+const DEMO_PHONE = '9876543210';
+const CODE_LENGTH = 4;
 
-  const inputRefs = [
-    useRef<HTMLInputElement>(null),
-    useRef<HTMLInputElement>(null),
-    useRef<HTMLInputElement>(null),
-    useRef<HTMLInputElement>(null),
-  ];
+export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
+  const { success, error } = useToast();
+  const [step, setStep] = useState<'PHONE' | 'OTP'>('PHONE');
+  const [phone, setPhone] = useState<string>(import.meta.env.DEV ? DEMO_PHONE : '');
+  const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(''));
+  const [demoCode, setDemoCode] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+  const [countdown, setCountdown] = useState(30);
+  const boxes = useRef<Array<HTMLInputElement | null>>([]);
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (step === 'OTP' && countdown > 0) {
-      timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
-    } else if (countdown === 0) {
-      setCanResend(true);
-    }
-    return () => clearTimeout(timer);
+    if (step !== 'OTP' || countdown <= 0) return;
+    const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
   }, [step, countdown]);
 
-  const handleRequestOtp = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (phone.length < 10) {
-      error('Please enter a valid 10-digit Indian mobile number');
+  const requestOtp = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (phone.length !== 10) {
+      error('Enter a 10-digit mobile number');
       return;
     }
-
     setLoading(true);
     try {
       const res = await api.requestOtp(phone);
-      if (res.success) {
-        if (res.demoCode) setDemoCode(res.demoCode);
-        setStep('OTP');
-        setCountdown(30);
-        setCanResend(false);
-        success('Verification OTP Sent', `Code sent to +91 ${phone}`);
-        // Focus first OTP digit
-        setTimeout(() => inputRefs[0].current?.focus(), 150);
-      }
-    } catch (err: any) {
-      error('Failed to send OTP', err.message);
+      setDemoCode(res.demoCode ?? '');
+      setDigits(Array(CODE_LENGTH).fill(''));
+      setStep('OTP');
+      setCountdown(30);
+      setTimeout(() => boxes.current[0]?.focus(), 100);
+    } catch (err) {
+      error('Could not send the code', err instanceof Error ? err.message : undefined);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleOtpChange = (index: number, val: string) => {
-    const digit = val.replace(/\D/g, '').slice(-1);
-    const newDigits = [...otpDigits];
-    newDigits[index] = digit;
-    setOtpDigits(newDigits);
-
-    // Auto-advance to next box
-    if (digit && index < 3) {
-      inputRefs[index + 1].current?.focus();
-    }
-
-    // If all 4 filled, trigger verify automatically
-    const fullCode = newDigits.join('');
-    if (fullCode.length === 4) {
-      handleVerifyOtp(fullCode);
-    }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
-      inputRefs[index - 1].current?.focus();
-    }
-  };
-
-  const handlePaste = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
-    if (pasted.length === 4) {
-      const arr = pasted.split('');
-      setOtpDigits(arr);
-      handleVerifyOtp(pasted);
-    }
-  };
-
-  const handleVerifyOtp = async (codeToVerify?: string) => {
-    const code = codeToVerify || otpDigits.join('');
-    if (code.length !== 4) {
-      error('Please enter 4 digits');
-      return;
-    }
-
+  const verify = async (code: string) => {
+    if (code.length !== CODE_LENGTH) return;
     setLoading(true);
     try {
       const res = await api.verifyOtp(phone, code);
-      if (res.success && res.userId) {
-        setActiveUserId(res.userId);
-        success('Phone Verified!', `Welcome back ${res.profile?.name || 'Citizen'}`);
-        onSuccess(res.userId, res.needsOnboarding);
-      }
-    } catch (err: any) {
-      error('Verification Failed', err.message);
-      setOtpDigits(['', '', '', '']);
-      inputRefs[0].current?.focus();
+      setToken(res.token);
+      onSuccess(res.userId, res.needsOnboarding);
+    } catch (err) {
+      error('That code did not work', err instanceof Error ? err.message : undefined);
+      setDigits(Array(CODE_LENGTH).fill(''));
+      boxes.current[0]?.focus();
     } finally {
       setLoading(false);
     }
   };
 
-  const useDemoCodeQuickly = () => {
-    const digits = demoCode.split('');
-    setOtpDigits(digits);
-    handleVerifyOtp(demoCode);
+  // Accepts one digit, several typed quickly, or a pasted code: fills from the box that changed.
+  const fill = (index: number, value: string) => {
+    const incoming = value.replace(/\D/g, '');
+    if (!incoming) {
+      setDigits((d) => d.map((x, i) => (i === index ? '' : x)));
+      return;
+    }
+    const next = [...digits];
+    incoming.split('').forEach((ch, i) => {
+      if (index + i < CODE_LENGTH) next[index + i] = ch;
+    });
+    setDigits(next);
+    boxes.current[Math.min(index + incoming.length, CODE_LENGTH - 1)]?.focus();
+    if (next.every(Boolean)) verify(next.join(''));
+  };
+
+  const onKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !digits[index] && index > 0) boxes.current[index - 1]?.focus();
   };
 
   return (
-    <div className="min-h-screen bg-[#F0EDE6] flex flex-col justify-center items-center px-4 py-8 antialiased">
-      {/* Brand Header */}
-      <div className="text-center mb-8">
-        <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-[#3E8E41] to-[#8BC83F] flex items-center justify-center text-3xl shadow-xl mx-auto mb-4 border-2 border-white">
-          🌱
+    <div className="min-h-screen bg-[#F6F2E9] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* Brand panel: desktop only */}
+      <aside className="hidden lg:flex flex-col justify-between bg-[#0A1510] text-white p-12">
+        <div className="flex items-center gap-3">
+          <Logo size={40} />
+          <span className="text-lg font-semibold">SWMS</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
-          SWMS Portal
-        </h1>
-        <p className="text-sm font-semibold text-[#6B7280] mt-1 max-w-sm mx-auto">
-          Doorstep Recyclable Waste Management & Eco Rewards • Swachh Bharat Mission
-        </p>
-      </div>
+        <div className="max-w-md">
+          <h1 className="text-4xl font-semibold leading-tight">Waste collected from your door. Rewards for doing it right.</h1>
+          <p className="mt-5 text-gray-300 leading-relaxed">
+            Book a pickup in under a minute, watch the collector arrive on the map, and earn points for every kilo you recycle.
+          </p>
+        </div>
+        <p className="text-sm text-gray-500">Serving Mangaluru and Dakshina Kannada</p>
+      </aside>
 
-      {/* Main Card */}
-      <div className="w-full max-w-md bg-white rounded-3xl border border-[#E6E1D6] p-6 sm:p-8 shadow-xl">
-        {step === 'PHONE' ? (
-          <form onSubmit={handleRequestOtp} className="space-y-6">
-            <div>
-              <h2 className="text-xl font-black text-[#16181D]">Enter Mobile Number</h2>
-              <p className="text-xs text-[#6B7280] mt-1">
-                We will send an instant 4-digit verification code to your phone.
-              </p>
-            </div>
+      <main className="flex min-h-screen items-center justify-center px-5 py-10">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <Logo size={36} />
+            <span className="text-lg font-semibold text-[#0F1B15]">SWMS</span>
+          </div>
 
-            <PhoneInput
-              value={phone}
-              onChange={setPhone}
-              label="10-Digit Mobile Number"
-              disabled={loading}
-            />
-
-            {/* Dev helper chip */}
-            <div className="p-3 bg-[#E8F5D8] rounded-2xl border border-[#8BC83F]/30 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2 text-[#2E7031] font-bold">
-                <Sparkles className="w-4 h-4 text-[#8BC83F]" />
-                <span>Dev / Demo account ready</span>
-              </div>
-              <span className="font-mono bg-white px-2 py-0.5 rounded-lg border text-[#16181D]">
-                9876543210
-              </span>
-            </div>
-
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              loading={loading}
-              className="w-full font-black text-base shadow-lg"
-            >
-              <span>Get Verification OTP</span>
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-
-            <div className="flex items-center justify-center gap-2 text-xs text-[#6B7280] pt-2">
-              <ShieldCheck className="w-4 h-4 text-[#3E8E41]" />
-              <span>100% Secure • Compliant with India DPDP Act</span>
-            </div>
-          </form>
-        ) : (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
+          {step === 'PHONE' ? (
+            <form onSubmit={requestOtp} className="space-y-6">
               <div>
-                <h2 className="text-xl font-black text-[#16181D]">Verify OTP</h2>
-                <p className="text-xs text-[#6B7280] mt-0.5">
-                  Sent to <span className="font-bold text-[#16181D]">+91 {phone}</span>
+                <h2 className="text-2xl font-semibold text-[#0F1B15]">Sign in</h2>
+                <p className="mt-1.5 text-sm text-[#5C6A62]">Enter your mobile number. We will text you a 4-digit code.</p>
+              </div>
+              <PhoneInput value={phone} onChange={setPhone} label="Mobile number" disabled={loading} />
+              {import.meta.env.DEV && (
+                <p className="text-xs text-[#5C6A62]">Development build: demo number {DEMO_PHONE} is filled in for you.</p>
+              )}
+              <Button type="submit" size="lg" loading={loading} className="w-full">
+                <span>Send code</span>
+                <ArrowRight className="ml-2 h-5 w-5" aria-hidden />
+              </Button>
+              <p className="text-xs text-[#5C6A62] leading-relaxed">
+                Next you will see how we use your data and choose what you agree to.
+              </p>
+            </form>
+          ) : (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-semibold text-[#0F1B15]">Enter the code</h2>
+                <p className="mt-1.5 text-sm text-[#5C6A62]">
+                  Sent to +91 {phone}.{' '}
+                  <button type="button" onClick={() => setStep('PHONE')} className="font-medium text-[#0E7C57] underline">
+                    Change number
+                  </button>
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setStep('PHONE')}
-                className="text-xs font-bold text-[#3E8E41] hover:underline"
-              >
-                Edit Number
-              </button>
-            </div>
 
-            {/* Clearly marked Demo Code Chip */}
-            <div className="p-3 bg-[#E8F5D8] rounded-2xl border border-[#3E8E41]/30 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-sm">🧪</span>
-                <div>
-                  <span className="text-xs font-bold text-[#2E7031] block">Development Demo Code:</span>
-                  <span className="text-xs text-[#6B7280]">Click to auto-fill code</span>
-                </div>
+              <div className="flex gap-3" role="group" aria-label="4-digit code">
+                {digits.map((d, i) => (
+                  <input
+                    key={i}
+                    ref={(el) => { boxes.current[i] = el; }}
+                    value={d}
+                    onChange={(e) => fill(i, e.target.value)}
+                    onKeyDown={(e) => onKeyDown(i, e)}
+                    onFocus={(e) => e.target.select()}
+                    inputMode="numeric"
+                    autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                    aria-label={`Digit ${i + 1}`}
+                    disabled={loading}
+                    className="h-14 w-full rounded-lg border border-[#E7DFCD] bg-white text-center text-2xl font-semibold text-[#0F1B15] focus:border-[#0E7C57] focus:outline-none focus:ring-2 focus:ring-[#0E7C57]/40"
+                  />
+                ))}
               </div>
-              <button
-                type="button"
-                onClick={useDemoCodeQuickly}
-                className="bg-white border border-[#3E8E41] text-[#2E7031] font-mono font-black text-sm px-3 py-1 rounded-xl hover:bg-[#3E8E41] hover:text-white transition-colors cursor-pointer"
-              >
-                {demoCode}
-              </button>
-            </div>
 
-            {/* 4-digit PIN Boxes */}
-            <div className="flex justify-center gap-3 sm:gap-4 my-4" onPaste={handlePaste}>
-              {otpDigits.map((digit, idx) => (
-                <input
-                  key={idx}
-                  ref={inputRefs[idx]}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleOtpChange(idx, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(idx, e)}
-                  autoComplete="one-time-code"
-                  className="w-14 h-16 text-center text-2xl font-black text-[#16181D] bg-white border-2 border-[#E6E1D6] rounded-2xl focus:border-[#3E8E41] focus:ring-4 focus:ring-[#8BC83F]/20 focus:outline-none transition-all shadow-sm"
-                />
-              ))}
-            </div>
-
-            <Button
-              type="button"
-              onClick={() => handleVerifyOtp()}
-              variant="accent"
-              size="lg"
-              loading={loading}
-              className="w-full text-base font-black shadow-lg"
-            >
-              <CheckCircle2 className="w-5 h-5 mr-2" />
-              <span>Verify & Continue</span>
-            </Button>
-
-            {/* Resend OTP Bar */}
-            <div className="flex items-center justify-between text-xs text-[#6B7280] pt-2">
-              <span>Didn’t receive code?</span>
-              {canResend ? (
+              {demoCode && (
                 <button
                   type="button"
-                  onClick={() => handleRequestOtp()}
-                  className="font-bold text-[#3E8E41] hover:underline flex items-center gap-1 cursor-pointer"
+                  onClick={() => { setDigits(demoCode.split('')); verify(demoCode); }}
+                  className="text-xs text-[#5C6A62] underline"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Resend OTP</span>
+                  Development build: use demo code {demoCode}
                 </button>
-              ) : (
-                <span className="font-semibold text-gray-400">
-                  Resend in <span className="font-mono text-[#16181D]">{countdown}s</span>
-                </span>
               )}
-            </div>
-          </div>
-        )}
-      </div>
 
-      {/* Footer Info */}
-      <p className="text-xs text-[#6B7280] mt-8 text-center max-w-sm">
-        By continuing, you agree to SWMS Clean City Terms of Service and Privacy Policy. Doorstep service in Mangaluru & Dakshina Kannada.
-      </p>
+              <Button size="lg" onClick={() => verify(digits.join(''))} loading={loading} disabled={digits.some((x) => !x)} className="w-full">
+                Verify and continue
+              </Button>
+
+              <div className="flex items-center justify-between text-sm text-[#5C6A62]">
+                <span>Did not get it?</span>
+                {countdown > 0 ? (
+                  <span>Resend in {countdown}s</span>
+                ) : (
+                  <button type="button" onClick={() => requestOtp()} className="inline-flex items-center gap-1.5 font-medium text-[#0E7C57]">
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Resend code
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   );
 };

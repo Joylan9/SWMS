@@ -1,24 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import {
-  X,
-  ArrowRight,
-  ArrowLeft,
-  Check,
-  Plus,
-  Minus,
-  Trash2,
-  Calendar,
-  Clock,
-  MapPin,
-  ShieldCheck,
-  CreditCard,
-  Banknote,
-  Info,
-  Navigation,
-  Search,
-  Crosshair,
-  AlertCircle
-} from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useDialog } from '../components/ui/useDialog';
+import { AlertCircle, ArrowLeft, ArrowRight, Banknote, Calendar, Check, Clock, CreditCard, Crosshair, Info, Leaf, MapPin, Minus, Navigation, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -26,6 +8,7 @@ import { LeafletMap } from '../components/shared/LeafletMap';
 import { WasteImage } from '../components/shared/WasteImage';
 import { WasteType, Address, BagSize } from '../lib/types';
 import { api } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { useToast } from '../components/ui/Toast';
 
 interface SchedulePickupWizardProps {
@@ -162,6 +145,9 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
     return () => clearTimeout(timer);
   }, [selectedItems]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, isOpen, onClose);
+
   if (!isOpen) return null;
 
   // Real Browser GPS Request Handler
@@ -190,7 +176,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
             landmark: rev.city || 'Mangaluru',
           });
           success(
-            'GPS Location Detected! 📍',
+            'GPS Location Detected!',
             `Coordinates: ${latitude.toFixed(4)}, ${longitude.toFixed(4)} (Accuracy: ±${Math.round(accuracy)}m)`
           );
         } catch (err) {
@@ -384,7 +370,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
     try {
       const pickup = await api.createPickup(payload);
       success(
-        'Pickup Scheduled! 🗓️',
+        'Pickup Scheduled!',
         `Pickup #${pickup.id.slice(-6)} created. Total ₹${(pickup.totalAmountMinor / 100).toFixed(2)}`
       );
       onClose();
@@ -411,12 +397,12 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                 signature: response.razorpay_signature,
                 pickupId: pickup.id,
               });
-              success('Payment Successful! 💳', 'Your pickup booking is paid online.');
+              success('Payment Successful!', 'Your pickup booking is paid online.');
             } catch (err: any) {
               error('Payment Verification Failed', err.message);
             }
           },
-          theme: { color: '#3E8E41' },
+          theme: { color: '#0E7C57' },
         });
 
         razorpay.on('payment.failed', (response: any) => {
@@ -435,22 +421,23 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#FAF8F5] w-full max-w-5xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[100dvh] sm:max-h-[92vh] overflow-hidden border border-[#E6E1D6]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Schedule a pickup" tabIndex={-1} className="bg-[#FBF8F1] w-full max-w-5xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[100dvh] sm:max-h-[92vh] overflow-hidden border border-[#E7DFCD]">
         {/* Header matching original design */}
-        <div className="px-6 py-4 bg-white border-b border-[#E6E1D6] flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-white border-b border-[#E7DFCD] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#E8F5D8] flex items-center justify-center text-xl shadow-xs">
-              🌱
+            <div className="w-10 h-10 rounded-full bg-[#E4F1EA] flex items-center justify-center text-xl shadow-xs">
+              <Leaf className="h-5 w-5 text-[#0E7C57]" aria-hidden />
             </div>
             <div>
-              <h2 className="text-lg font-black text-[#16181D]">Schedule Doorstep Pickup</h2>
-              <span className="text-xs text-[#6B7280]">Step {step} of 5</span>
+              <h2 className="text-lg font-black text-[#0F1B15]">Schedule Doorstep Pickup</h2>
+              <span className="text-xs text-[#5C6A62]">Step {step} of 5</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close"
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 cursor-pointer transition-colors"
           >
             <X className="w-5 h-5" />
@@ -464,8 +451,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
             {step === 1 && (
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div>
-                  <h3 className="text-2xl font-black text-[#16181D]">1. Select Waste Categories</h3>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                  <h3 className="text-2xl font-black text-[#0F1B15]">1. Select Waste Categories</h3>
+                  <p className="text-xs text-[#5C6A62] mt-0.5">
                     Choose segregated recyclables for doorstep collection.
                   </p>
                 </div>
@@ -479,8 +466,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                         onClick={() => toggleWasteType(wt)}
                         className={`rounded-2xl border-2 p-3 flex flex-col justify-between cursor-pointer transition-all duration-200 group relative overflow-hidden ${
                           isSelected
-                            ? 'border-[#3E8E41] bg-[#E8F5D8]/40 shadow-sm'
-                            : 'border-[#E6E1D6] bg-white hover:border-gray-300'
+                            ? 'border-[#0E7C57] bg-[#E4F1EA]/40 shadow-sm'
+                            : 'border-[#E7DFCD] bg-white hover:border-gray-300'
                         }`}
                       >
                         {/* Waste Image with Reliable SVG/Fallback */}
@@ -492,7 +479,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           {isSelected && (
-                            <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#3E8E41] text-white flex items-center justify-center shadow-md">
+                            <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0E7C57] text-white flex items-center justify-center shadow-md">
                               <Check className="w-4 h-4 stroke-[3]" />
                             </div>
                           )}
@@ -502,8 +489,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                         </div>
 
                         <div>
-                          <h4 className="text-xs font-black text-[#16181D] leading-tight">{wt.name}</h4>
-                          <p className="text-[11px] text-[#6B7280] line-clamp-2 mt-1 leading-snug">
+                          <h4 className="text-xs font-black text-[#0F1B15] leading-tight">{wt.name}</h4>
+                          <p className="text-[11px] text-[#5C6A62] line-clamp-2 mt-1 leading-snug">
                             {wt.description}
                           </p>
                         </div>
@@ -518,8 +505,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
             {step === 2 && (
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div>
-                  <h3 className="text-2xl font-black text-[#16181D]">2. Quantity & Bag Sizes</h3>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                  <h3 className="text-2xl font-black text-[#0F1B15]">2. Quantity & Bag Sizes</h3>
+                  <p className="text-xs text-[#5C6A62] mt-0.5">
                     Indicate bag sizes and counts. Prices are quoted live from active municipal tariffs.
                   </p>
                 </div>
@@ -545,10 +532,10 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                               />
                             </div>
                             <div>
-                              <h4 className="text-sm font-black text-[#16181D]">
+                              <h4 className="text-sm font-black text-[#0F1B15]">
                                 {item.wasteTypeName}
                               </h4>
-                              <span className="text-xs text-[#6B7280]">
+                              <span className="text-xs text-[#5C6A62]">
                                 ≈ {sizeInfo.volume} ({sizeInfo.approxKg * item.numberOfBags} kg)
                               </span>
                             </div>
@@ -559,17 +546,17 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                             <button
                               type="button"
                               onClick={() => updateItemQuantity(item.wasteTypeId, -1)}
-                              className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#16181D] hover:bg-gray-100 font-black shadow-xs cursor-pointer"
+                              className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#0F1B15] hover:bg-gray-100 font-black shadow-xs cursor-pointer"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span className="w-4 text-center text-xs font-black text-[#16181D]">
+                            <span className="w-4 text-center text-xs font-black text-[#0F1B15]">
                               {item.numberOfBags}
                             </span>
                             <button
                               type="button"
                               onClick={() => updateItemQuantity(item.wasteTypeId, 1)}
-                              className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#16181D] hover:bg-gray-100 font-black shadow-xs cursor-pointer"
+                              className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-[#0F1B15] hover:bg-gray-100 font-black shadow-xs cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -595,14 +582,14 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                                 onClick={() => updateItemBagSize(item.wasteTypeId, bs)}
                                 className={`py-3 px-2 rounded-2xl border text-center transition-all cursor-pointer ${
                                   isBsSelected
-                                    ? 'border-[#3E8E41] bg-[#E8F5D8] text-[#16181D] shadow-xs'
-                                    : 'border-gray-200 bg-white text-[#6B7280] hover:border-gray-300'
+                                    ? 'border-[#0E7C57] bg-[#E4F1EA] text-[#0F1B15] shadow-xs'
+                                    : 'border-gray-200 bg-white text-[#5C6A62] hover:border-gray-300'
                                 }`}
                               >
                                 <span className="block text-xs font-black">
                                   {BAG_SIZE_HINTS[bs].label}
                                 </span>
-                                <span className="block text-xs font-bold text-[#6B7280] mt-0.5">
+                                <span className="block text-xs font-bold text-[#5C6A62] mt-0.5">
                                   ₹{priceForSize}
                                 </span>
                               </button>
@@ -620,21 +607,21 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
             {step === 3 && (
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div>
-                  <h3 className="text-2xl font-black text-[#16181D]">3. Doorstep Pickup Location</h3>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                  <h3 className="text-2xl font-black text-[#0F1B15]">3. Doorstep Pickup Location</h3>
+                  <p className="text-xs text-[#5C6A62] mt-0.5">
                     Choose between your live device GPS location, a saved address, or pin on map.
                   </p>
                 </div>
 
                 {/* 4 Dedicated Location Option Tabs */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#F0EDE6] rounded-2xl">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#F6F2E9] rounded-2xl">
                   <button
                     type="button"
                     onClick={() => setLocationMode('live_gps')}
                     className={`py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       locationMode === 'live_gps'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     <Navigation className="w-3.5 h-3.5 shrink-0" />
@@ -646,8 +633,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                     onClick={() => setLocationMode('saved')}
                     className={`py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       locationMode === 'saved'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     <MapPin className="w-3.5 h-3.5 shrink-0" />
@@ -659,8 +646,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                     onClick={() => setLocationMode('map')}
                     className={`py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       locationMode === 'map'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     <Crosshair className="w-3.5 h-3.5 shrink-0" />
@@ -672,8 +659,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                     onClick={() => setLocationMode('search')}
                     className={`py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       locationMode === 'search'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     <Search className="w-3.5 h-3.5 shrink-0" />
@@ -683,14 +670,14 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
 
                 {/* OPTION 1: LIVE DEVICE GPS */}
                 {locationMode === 'live_gps' && (
-                  <div className="space-y-3.5 bg-white p-4 sm:p-5 rounded-2xl border-2 border-[#E6E1D6]">
+                  <div className="space-y-3.5 bg-white p-4 sm:p-5 rounded-2xl border-2 border-[#E7DFCD]">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <h4 className="text-sm font-black text-[#16181D] flex items-center gap-1.5">
-                          <Navigation className="w-4 h-4 text-[#3E8E41]" />
+                        <h4 className="text-sm font-black text-[#0F1B15] flex items-center gap-1.5">
+                          <Navigation className="w-4 h-4 text-[#0E7C57]" />
                           <span>Use My Current Device Location</span>
                         </h4>
-                        <p className="text-xs text-[#6B7280] mt-0.5">
+                        <p className="text-xs text-[#5C6A62] mt-0.5">
                           Requests real browser GPS permission to locate your current doorstep.
                         </p>
                       </div>
@@ -720,14 +707,14 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
 
                     {liveGpsCoords && (
                       <div className="space-y-3 pt-2">
-                        <div className="bg-[#E8F5D8] border border-[#8BC83F] p-3 rounded-xl">
-                          <div className="flex items-center justify-between text-xs font-black text-[#2E7031] mb-1">
-                            <span>Live Coordinates Verified ✓</span>
+                        <div className="bg-[#E4F1EA] border border-[#D8B25C] p-3 rounded-xl">
+                          <div className="flex items-center justify-between text-xs font-black text-[#095C41] mb-1">
+                            <span>Live Coordinates Verified</span>
                             <span className="font-mono text-[11px]">
                               {liveGpsCoords.lat.toFixed(5)}, {liveGpsCoords.lng.toFixed(5)}
                             </span>
                           </div>
-                          <p className="text-xs text-[#16181D] font-bold">
+                          <p className="text-xs text-[#0F1B15] font-bold">
                             {liveGpsAddress?.formatted || 'Kadri / Mangaluru Area'}
                           </p>
                         </div>
@@ -750,14 +737,14 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                           }}
                           className={`w-full py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer ${
                             liveGpsConfirmed
-                              ? 'bg-[#3E8E41] text-white shadow-xs'
-                              : 'bg-[#1A1B20] hover:bg-black text-white shadow-md'
+                              ? 'bg-[#0E7C57] text-white shadow-xs'
+                              : 'bg-[#0A1510] hover:bg-black text-white shadow-md'
                           }`}
                         >
                           <Check className="w-4 h-4 stroke-[3]" />
                           <span>
                             {liveGpsConfirmed
-                              ? 'Confirmed for Pickup ✓'
+                              ? 'Confirmed for Pickup'
                               : 'Confirm This Location for Pickup'}
                           </span>
                         </button>
@@ -770,7 +757,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                 {locationMode === 'saved' && (
                   <div className="space-y-2.5">
                     {addresses.length === 0 ? (
-                      <div className="p-6 text-center bg-white rounded-2xl border border-[#E6E1D6] text-xs text-[#6B7280]">
+                      <div className="p-6 text-center bg-white rounded-2xl border border-[#E7DFCD] text-xs text-[#5C6A62]">
                         No saved addresses found. Use Live Device GPS or Pin on Map.
                       </div>
                     ) : (
@@ -782,14 +769,14 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                             onClick={() => setSelectedAddressId(a.id)}
                             className={`p-3.5 rounded-2xl border-2 flex items-start gap-3 cursor-pointer transition-all ${
                               isSelected
-                                ? 'border-[#3E8E41] bg-[#E8F5D8]/40 shadow-xs'
-                                : 'border-[#E6E1D6] bg-white hover:border-gray-300'
+                                ? 'border-[#0E7C57] bg-[#E4F1EA]/40 shadow-xs'
+                                : 'border-[#E7DFCD] bg-white hover:border-gray-300'
                             }`}
                           >
                             <div
                               className={`w-5 h-5 rounded-full border mt-0.5 flex items-center justify-center shrink-0 ${
                                 isSelected
-                                  ? 'border-[#3E8E41] bg-[#3E8E41] text-white'
+                                  ? 'border-[#0E7C57] bg-[#0E7C57] text-white'
                                   : 'border-gray-300'
                               }`}
                             >
@@ -797,15 +784,15 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-black text-[#16181D]">{a.label}</span>
+                                <span className="text-xs font-black text-[#0F1B15]">{a.label}</span>
                                 {a.isDefault && (
-                                  <span className="text-[10px] font-bold bg-[#E8F5D8] text-[#2E7031] px-2 py-0.5 rounded-full">
+                                  <span className="text-[10px] font-bold bg-[#E4F1EA] text-[#095C41] px-2 py-0.5 rounded-full">
                                     Default
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs font-semibold text-[#16181D] mt-0.5">{a.line1}</p>
-                              <p className="text-xs text-[#6B7280] truncate">{a.formatted}</p>
+                              <p className="text-xs font-semibold text-[#0F1B15] mt-0.5">{a.line1}</p>
+                              <p className="text-xs text-[#5C6A62] truncate">{a.formatted}</p>
                             </div>
                           </div>
                         );
@@ -816,16 +803,16 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
 
                 {/* OPTION 3: PIN ON MAP */}
                 {locationMode === 'map' && (
-                  <div className="space-y-3 bg-white p-4 rounded-2xl border-2 border-[#E6E1D6]">
+                  <div className="space-y-3 bg-white p-4 rounded-2xl border-2 border-[#E7DFCD]">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-xs font-black text-[#16181D]">Move Pin or Click Map</h4>
-                        <p className="text-[11px] text-[#6B7280]">
+                        <h4 className="text-xs font-black text-[#0F1B15]">Move Pin or Click Map</h4>
+                        <p className="text-[11px] text-[#5C6A62]">
                           Click anywhere or drag the green doorstep pin to position your entrance.
                         </p>
                       </div>
                       {mapLoading && (
-                        <span className="text-[11px] text-[#3E8E41] font-bold animate-pulse">
+                        <span className="text-[11px] text-[#0E7C57] font-bold">
                           Resolving address...
                         </span>
                       )}
@@ -842,11 +829,11 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                       className="h-52 w-full"
                     />
 
-                    <div className="bg-[#FAF8F5] p-3 rounded-xl border border-[#E6E1D6] text-xs">
+                    <div className="bg-[#FBF8F1] p-3 rounded-xl border border-[#E7DFCD] text-xs">
                       <span className="text-[10px] uppercase font-bold text-gray-400 block mb-0.5">
                         Selected Pinned Doorstep
                       </span>
-                      <span className="font-bold text-[#16181D] block">
+                      <span className="font-bold text-[#0F1B15] block">
                         {mapAddress?.formatted ||
                           `Mangaluru Coordinates: ${mapCoords.lat.toFixed(4)}, ${mapCoords.lng.toFixed(4)}`}
                       </span>
@@ -856,20 +843,20 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
 
                 {/* OPTION 4: SEARCH AREA / LANDMARK */}
                 {locationMode === 'search' && (
-                  <div className="space-y-3 bg-white p-4 rounded-2xl border-2 border-[#E6E1D6]">
+                  <div className="space-y-3 bg-white p-4 rounded-2xl border-2 border-[#E7DFCD]">
                     <div className="relative">
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => handleSearchChange(e.target.value)}
                         placeholder="Search landmark (e.g. Kadri Hills, Bejai, Hampankatta)..."
-                        className="w-full bg-[#FAF8F5] border border-[#E6E1D6] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#16181D] focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                        className="w-full bg-[#FBF8F1] border border-[#E7DFCD] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#0F1B15] focus:ring-2 focus:ring-[#0E7C57] outline-none"
                       />
                       <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
                     </div>
 
                     {isSearching && (
-                      <p className="text-xs text-[#3E8E41] font-bold animate-pulse">
+                      <p className="text-xs text-[#0E7C57] font-bold">
                         Searching Mangaluru locations...
                       </p>
                     )}
@@ -879,10 +866,10 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                         <div
                           key={item.placeId}
                           onClick={() => selectSearchResult(item)}
-                          className="p-2.5 rounded-xl hover:bg-[#E8F5D8] border border-gray-100 hover:border-[#8BC83F] cursor-pointer transition-all text-xs"
+                          className="p-2.5 rounded-xl hover:bg-[#E4F1EA] border border-gray-100 hover:border-[#D8B25C] cursor-pointer transition-all text-xs"
                         >
-                          <span className="font-bold text-[#16181D] block">{item.name}</span>
-                          <span className="text-[11px] text-[#6B7280] line-clamp-1">
+                          <span className="font-bold text-[#0F1B15] block">{item.name}</span>
+                          <span className="text-[11px] text-[#5C6A62] line-clamp-1">
                             {item.formatted}
                           </span>
                         </div>
@@ -897,14 +884,14 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
             {step === 4 && (
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div>
-                  <h3 className="text-2xl font-black text-[#16181D]">4. Preferred Pickup Slot</h3>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                  <h3 className="text-2xl font-black text-[#0F1B15]">4. Preferred Pickup Slot</h3>
+                  <p className="text-xs text-[#5C6A62] mt-0.5">
                     Collection vehicles operate residential routes daily.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-2">
                     Date
                   </label>
                   <div className="flex gap-2 overflow-x-auto pb-1">
@@ -925,8 +912,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                         onClick={() => setScheduledDate(d.date)}
                         className={`px-4 py-2.5 rounded-2xl border text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                           scheduledDate === d.date
-                            ? 'bg-[#3E8E41] text-white border-[#3E8E41] shadow-xs'
-                            : 'bg-white text-[#16181D] border-[#E6E1D6] hover:bg-gray-50'
+                            ? 'bg-[#0E7C57] text-white border-[#0E7C57] shadow-xs'
+                            : 'bg-white text-[#0F1B15] border-[#E7DFCD] hover:bg-gray-50'
                         }`}
                       >
                         {d.label} ({d.date.slice(5)})
@@ -936,7 +923,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-2">
                     Operating Window
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -947,8 +934,8 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                         onClick={() => setScheduledSlot(slot)}
                         className={`p-3 rounded-2xl border text-xs font-black flex items-center justify-between transition-all cursor-pointer ${
                           scheduledSlot === slot
-                            ? 'border-[#3E8E41] bg-[#E8F5D8] text-[#2E7031] shadow-xs'
-                            : 'border-[#E6E1D6] bg-white text-[#16181D] hover:bg-gray-50'
+                            ? 'border-[#0E7C57] bg-[#E4F1EA] text-[#095C41] shadow-xs'
+                            : 'border-[#E7DFCD] bg-white text-[#0F1B15] hover:bg-gray-50'
                         }`}
                       >
                         <span>{slot}</span>
@@ -959,7 +946,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                     Doorstep Notes / Gate Code (Optional)
                   </label>
                   <input
@@ -967,7 +954,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="e.g. Near Kadri temple gate, buzz 402..."
-                    className="w-full bg-white border border-[#E6E1D6] rounded-2xl px-4 py-3 text-xs text-[#16181D] focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                    className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs text-[#0F1B15] focus:ring-2 focus:ring-[#0E7C57] outline-none"
                   />
                 </div>
               </div>
@@ -977,24 +964,24 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
             {step === 5 && (
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div>
-                  <h3 className="text-2xl font-black text-[#16181D]">5. Review & Confirm Booking</h3>
-                  <p className="text-xs text-[#6B7280] mt-0.5">
+                  <h3 className="text-2xl font-black text-[#0F1B15]">5. Review & Confirm Booking</h3>
+                  <p className="text-xs text-[#5C6A62] mt-0.5">
                     Confirm your booking summary and select payment method.
                   </p>
                 </div>
 
                 {/* Order Summary Card */}
-                <Card className="p-4 border-2 border-[#E6E1D6] space-y-3">
+                <Card className="p-4 border-2 border-[#E7DFCD] space-y-3">
                   <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                    <span className="text-xs font-bold text-[#6B7280]">Scheduled For</span>
-                    <span className="text-xs font-black text-[#16181D]">
-                      {scheduledDate} ({scheduledSlot})
+                    <span className="text-xs font-bold text-[#5C6A62]">Scheduled For</span>
+                    <span className="text-xs font-black text-[#0F1B15]">
+                      {formatDate(scheduledDate)} ({scheduledSlot})
                     </span>
                   </div>
 
                   <div className="space-y-1.5 text-xs">
                     {selectedItems.map((item) => (
-                      <div key={item.wasteTypeId} className="flex justify-between text-[#16181D]">
+                      <div key={item.wasteTypeId} className="flex justify-between text-[#0F1B15]">
                         <span>
                           {item.wasteTypeName} ({item.numberOfBags}x {item.bagSize})
                         </span>
@@ -1002,15 +989,15 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                     ))}
                   </div>
 
-                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between font-black text-sm text-[#16181D]">
+                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between font-black text-sm text-[#0F1B15]">
                     <span>Total Estimated Fee</span>
-                    <span className="text-[#3E8E41] text-base">₹{totalRupees}</span>
+                    <span className="text-[#0E7C57] text-base">₹{totalRupees}</span>
                   </div>
                 </Card>
 
                 {/* Payment Mode Preference */}
                 <div>
-                  <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-2">
                     Payment Choice
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -1019,15 +1006,15 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                       onClick={() => setPaymentMode('PAY_LATER')}
                       className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                         paymentMode === 'PAY_LATER'
-                          ? 'border-[#3E8E41] bg-[#E8F5D8] text-[#2E7031]'
-                          : 'border-[#E6E1D6] bg-white text-[#16181D]'
+                          ? 'border-[#0E7C57] bg-[#E4F1EA] text-[#095C41]'
+                          : 'border-[#E7DFCD] bg-white text-[#0F1B15]'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-black">Pay at Doorstep</span>
                         <Banknote className="w-4 h-4" />
                       </div>
-                      <p className="text-[11px] text-[#6B7280]">Pay via UPI/Cash after bag weigh-in</p>
+                      <p className="text-[11px] text-[#5C6A62]">Pay via UPI/Cash after bag weigh-in</p>
                     </button>
 
                     <button
@@ -1035,15 +1022,15 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                       onClick={() => setPaymentMode('PAY_NOW')}
                       className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                         paymentMode === 'PAY_NOW'
-                          ? 'border-[#3E8E41] bg-[#E8F5D8] text-[#2E7031]'
-                          : 'border-[#E6E1D6] bg-white text-[#16181D]'
+                          ? 'border-[#0E7C57] bg-[#E4F1EA] text-[#095C41]'
+                          : 'border-[#E7DFCD] bg-white text-[#0F1B15]'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-black">Pay Online</span>
                         <CreditCard className="w-4 h-4" />
                       </div>
-                      <p className="text-[11px] text-[#6B7280]">Pay now via Razorpay Gateway</p>
+                      <p className="text-[11px] text-[#5C6A62]">Pay now via Razorpay Gateway</p>
                     </button>
                   </div>
                 </div>
@@ -1054,12 +1041,12 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
         </div>
 
         {/* Wizard Footer Nav with rounded pills */}
-        <div className="px-6 py-4 bg-white border-t border-[#E6E1D6] flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-white border-t border-[#E7DFCD] flex items-center justify-between shrink-0">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => setStep(step - 1)}
-              className="px-5 py-2.5 rounded-full border border-gray-300 text-xs font-black text-[#16181D] hover:bg-gray-50 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-full border border-gray-300 text-xs font-black text-[#0F1B15] hover:bg-gray-50 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back</span>
@@ -1083,7 +1070,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                   }
                   setStep(step + 1);
                 }}
-                className="px-6 py-2.5 rounded-full bg-[#3E8E41] hover:bg-[#2E7031] text-white text-xs font-black flex items-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-full bg-[#0E7C57] hover:bg-[#095C41] text-white text-xs font-black flex items-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
               >
                 <span>Next Step</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1093,7 +1080,7 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
                 type="button"
                 onClick={handleConfirmPickup}
                 disabled={submitting}
-                className="px-7 py-2.5 rounded-full bg-[#3E8E41] hover:bg-[#2E7031] text-white text-xs font-black flex items-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer disabled:opacity-50"
+                className="px-7 py-2.5 rounded-full bg-[#0E7C57] hover:bg-[#095C41] text-white text-xs font-black flex items-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer disabled:opacity-50"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>Confirm Booking (₹{totalRupees})</span>

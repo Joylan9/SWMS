@@ -1,8 +1,12 @@
 import { EventEmitter } from 'events';
 import { Response } from 'express';
 
+/** Who is listening. Customers only ever receive events addressed to them. */
+export type ClientKind = 'customer' | 'collector' | 'admin';
+
 interface ClientConnection {
   userId: string;
+  kind: ClientKind;
   res: Response;
 }
 
@@ -17,8 +21,8 @@ class RealtimeBusService extends EventEmitter {
     }, 25000);
   }
 
-  public registerClient(userId: string, res: Response): () => void {
-    const connection: ClientConnection = { userId, res };
+  public registerClient(userId: string, res: Response, kind: ClientKind = 'customer'): () => void {
+    const connection: ClientConnection = { userId, kind, res };
     this.clients.add(connection);
 
     // Initial greeting
@@ -40,10 +44,14 @@ class RealtimeBusService extends EventEmitter {
     this.emit(event, { userId, data });
   }
 
+  /**
+   * Staff broadcast: reaches collector and admin streams only. Customers are never included,
+   * so one customer's activity cannot reach another customer's browser.
+   */
   public broadcast(event: string, data: any): void {
     const payload = JSON.stringify(data);
     for (const client of this.clients) {
-      this.sendRaw(client.res, event, payload);
+      if (client.kind !== 'customer') this.sendRaw(client.res, event, payload);
     }
     this.emit(event, { userId: 'ALL', data });
   }

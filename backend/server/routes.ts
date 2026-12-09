@@ -11,17 +11,23 @@ import { createComplaint, advanceComplaintStatus } from './services/complaints-s
 import { paymentAdapter } from './adapters/payments';
 import { mapsAdapter } from './adapters/maps';
 import { realtimeBus } from './realtime';
+import { customerAuth, getAuthUserId, signSessionToken } from './auth';
+import { collectorAuth, canActOnPickup, getCollectorId, collectorLoginRequest, collectorLoginVerify, collectorStream } from './collector-auth';
+
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+import {
+  currentConsents,
+  eraseUser,
+  exportUserData,
+  getPrivacyNotice,
+  hasRequiredConsent,
+  recordConsents,
+} from './services/privacy-service';
 
 export const apiRouter = express.Router();
 
-// Helper to get authenticated user ID from header or default demo user
-function getAuthUserId(req: Request): string {
-  const headerId = req.headers['x-user-id'] as string;
-  if (headerId && db.users.some((u) => u.id === headerId)) {
-    return headerId;
-  }
-  return 'usr_demo_customer';
-}
+// Every route below needs a signed session token (see auth.ts for the public exceptions).
+apiRouter.use(customerAuth);
 
 // ==========================================
 // AUTH & ONBOARDING
@@ -54,10 +60,12 @@ apiRouter.post('/auth/otp/verify', (req: Request, res: Response) => {
 
     return res.json({
       success: true,
+      token: user ? signSessionToken(user.id) : undefined,
       userId: user?.id,
       user,
       profile,
       needsOnboarding: !profile?.onboardingCompletedAt,
+      consentRequired: user ? !hasRequiredConsent(user.id) : true,
     });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
@@ -75,7 +83,39 @@ apiRouter.get('/auth/session', (req: Request, res: Response) => {
     profile,
     defaultAddress,
     needsOnboarding: !profile?.onboardingCompletedAt,
+    consentRequired: !hasRequiredConsent(userId),
   });
+});
+
+// ==========================================
+// PRIVACY (DPDP Act 2023)
+// ==========================================
+
+apiRouter.get('/privacy/notice', (_req: Request, res: Response) => res.json(getPrivacyNotice()));
+
+apiRouter.get('/privacy/consents', (req: Request, res: Response) => res.json(currentConsents(getAuthUserId(req))));
+
+apiRouter.post('/privacy/consents', (req: Request, res: Response) => {
+  try {
+    const userId = getAuthUserId(req);
+    const { purposes, source } = req.body ?? {};
+    if (!purposes || typeof purposes !== 'object') return res.status(400).json({ error: 'purposes is required' });
+    recordConsents(userId, purposes, source === 'signup' ? 'signup' : 'privacy-centre');
+    return res.json(currentConsents(userId));
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+apiRouter.get('/privacy/export', (req: Request, res: Response) => {
+  res.setHeader('Content-Disposition', 'attachment; filename="swms-my-data.json"');
+  return res.json(exportUserData(getAuthUserId(req)));
+});
+
+apiRouter.delete('/privacy/account', (req: Request, res: Response) => {
+  const result = eraseUser(getAuthUserId(req));
+  if (!result.ok) return res.status(409).json({ error: result.reason });
+  return res.json({ success: true });
 });
 
 apiRouter.post('/customer/onboarding', (req: Request, res: Response) => {
@@ -345,8 +385,14 @@ apiRouter.get('/pickups/:id/tracking', (req: Request, res: Response) => {
   });
 });
 
-apiRouter.get('/collector/pickups', (_req: Request, res: Response) => {
-  const pickups = db.pickups.map((p) => {
+apiRouter.use('/collector', collectorAuth);
+apiRouter.post('/collector/auth/request', collectorLoginRequest);
+apiRouter.post('/collector/auth/verify', collectorLoginVerify);
+apiRouter.get('/collector/stream', collectorStream);
+
+apiRouter.get('/collector/pickups', (req: Request, res: Response) => {
+  const me = getCollectorId(req);
+  const pickups = db.pickups.filter((p) => p.collectorId === me).map((p) => {
     const customer = db.customerProfiles.find((cp) => cp.userId === p.customerId);
     const collector = db.collectors.find((c) => c.id === p.collectorId);
     return {
@@ -361,7 +407,7 @@ apiRouter.get('/collector/pickups', (_req: Request, res: Response) => {
 
 apiRouter.get('/collector/pickups/:id', (req: Request, res: Response) => {
   const pickup = db.pickups.find((p) => p.id === req.params.id);
-  if (!pickup) return res.status(404).json({ error: 'Pickup not found' });
+  if (!pickup || !canActOnPickup(req, pickup)) return res.status(404).json({ error: 'Pickup not found' });
   const customer = db.customerProfiles.find((cp) => cp.userId === pickup.customerId);
   const collector = db.collectors.find((c) => c.id === pickup.collectorId);
   const doorstepOtp = db.doorstepOtps.find((o) => o.pickupId === pickup.id);
@@ -373,13 +419,16 @@ apiRouter.get('/collector/pickups/:id', (req: Request, res: Response) => {
       customerPhone: db.users.find((u) => u.id === pickup.customerId)?.phone || '',
     },
     collector,
-    doorstepOtp: doorstepOtp ? { rawCode: doorstepOtp.rawCodeForDev, expiresAt: doorstepOtp.expiresAt } : null,
+    // The collector gets the PIN from the customer at the door. Only development builds echo it back.
+    doorstepOtp: doorstepOtp && !IS_PRODUCTION ? { rawCode: doorstepOtp.rawCodeForDev, expiresAt: doorstepOtp.expiresAt } : null,
   });
 });
 
 apiRouter.post('/collector/simulate', async (req: Request, res: Response) => {
   const { pickupId } = req.body;
   if (!pickupId) return res.status(400).json({ error: 'pickupId is required' });
+  const target = db.pickups.find((p) => p.id === pickupId);
+  if (!target || !canActOnPickup(req, target)) return res.status(404).json({ error: 'Pickup not found.' });
 
   const result = await simulateCollectorDrive(pickupId);
   return res.json(result);
@@ -391,7 +440,7 @@ apiRouter.post('/collector/arrived', (req: Request, res: Response) => {
     if (!pickupId) return res.status(400).json({ error: 'pickupId is required' });
 
     const pickup = db.pickups.find((p) => p.id === pickupId);
-    if (!pickup) return res.status(404).json({ error: 'Pickup not found.' });
+    if (!pickup || !canActOnPickup(req, pickup)) return res.status(404).json({ error: 'Pickup not found.' });
 
     if (pickup.status === 'ACCEPTED') {
       advancePickupStatus(pickupId, 'EN_ROUTE', 'Collector started the doorstep simulation.', 'COLLECTOR');
@@ -405,7 +454,7 @@ apiRouter.post('/collector/arrived', (req: Request, res: Response) => {
     return res.json({
       success: true,
       pickup: updated,
-      doorstepOtp: otp ? { rawCode: otp.rawCodeForDev, expiresAt: otp.expiresAt } : null,
+      doorstepOtp: otp && !IS_PRODUCTION ? { rawCode: otp.rawCodeForDev, expiresAt: otp.expiresAt } : null,
     });
   } catch (err: any) {
     return res.status(400).json({ error: err.message || 'Could not mark collector as arrived.' });
@@ -420,7 +469,7 @@ apiRouter.post('/collector/verify-otp', (req: Request, res: Response) => {
     }
 
     const pickup = db.pickups.find((p) => p.id === pickupId);
-    if (!pickup) {
+    if (!pickup || !canActOnPickup(req, pickup)) {
       return res.status(404).json({ error: 'Pickup not found.' });
     }
 

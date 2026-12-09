@@ -1,0 +1,176 @@
+/*
+ * SWMS design system: "Emerald & Champagne".
+ * One file shared by the customer portal and the collector app (copied into each; keep them identical).
+ * Font (IBM Plex Sans) are loaded by <link> in index.html, not @import, because Tailwind inlines CSS imports.
+ * Rules: tokens first, motion on transform/opacity only, every animation has a reduced-motion fallback.
+ */
+
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* One calm weight scale: the markup says font-black/extrabold in many places; map them to real, readable weights. */
+  --font-weight-black: 700;
+  --font-weight-extrabold: 600;
+  --font-weight-bold: 600;
+  /* Tighter corners read as drawn by hand rather than a stock rounded template. */
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+  /* Large shadows were the main source of the template look; keep elevation subtle. */
+  --shadow-lg: 0 2px 8px rgba(15, 27, 21, 0.08);
+  --shadow-xl: 0 4px 14px rgba(15, 27, 21, 0.10);
+  --shadow-2xl: 0 8px 24px -6px rgba(15, 27, 21, 0.18);
+  --animate-bounce: none;
+  /* Default grays fail WCAG AA (4.5:1) for small text on white/ivory; these pass. */
+  --color-gray-400: #6b756e;
+  --color-gray-500: #5a645d;
+}
+
+:root {
+  /* Brand */
+  --swms-ink: #0F1B15;
+  --swms-emerald: #0E7C57;
+  --swms-emerald-deep: #095C41;
+  --swms-champagne: #D8B25C;
+  --swms-champagne-deep: #C79F48;
+  /* Surfaces */
+  --swms-ivory: #F6F2E9;
+  --swms-mint: #E4F1EA;
+  --swms-hairline: #E7DFCD;
+  --swms-muted: #5C6A62;
+  --swms-rail: #0A1510;
+  /* Elevation: layered, low-opacity shadows read as depth instead of dirt */
+  --shadow-1: 0 1px 2px rgba(15, 27, 21, 0.06);
+  --shadow-2: 0 2px 6px rgba(15, 27, 21, 0.08);
+  --shadow-3: 0 8px 24px -6px rgba(15, 27, 21, 0.22);
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--swms-ivory);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Headings: same family as body, semibold, slightly tighter tracking at large sizes (un-layered so it beats utility weights) */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+h1 { line-height: 1.15; }
+h2, h3 { line-height: 1.25; }
+body { font-feature-settings: 'tnum' 1, 'cv11' 1; }
+
+::selection { background: rgba(216, 178, 92, 0.35); color: var(--swms-ink); }
+
+/* Keyboard focus: always visible, never on mouse click */
+:focus-visible {
+  outline: 2px solid var(--swms-champagne-deep);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* Inputs must be 16px+ on iOS or Safari zooms the page when they are focused */
+input, select, textarea { font-size: max(16px, 1em); }
+
+/* ---------- Surfaces ---------- */
+.swms-card {
+  background-color: #fff;
+  border-radius: 1rem;
+  border: 1px solid var(--swms-hairline);
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.swms-card.lift:hover, button.swms-card:hover, a.swms-card:hover {
+  box-shadow: var(--shadow-2);
+  border-color: #d4c9ae;
+}
+
+.glass {
+  background: rgba(255, 253, 248, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border-color: rgba(231, 223, 205, 0.7);
+}
+.glass-dark {
+  background: rgba(10, 21, 16, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: #fffdf8; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-dark { background: var(--swms-rail); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+.swms-pill { border-radius: 9999px; }
+
+/* Buttons: press-in on active (feedback on pointer-down, not release) */
+button, [role='button'], a { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled):active { transform: scale(0.97); transition: transform 0.1s ease-out; }
+
+/* ---------- Motion ---------- */
+@keyframes swmsRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes swmsPop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes swmsShimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes swmsPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(14, 124, 87, 0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(14, 124, 87, 0); }
+}
+
+/* The page markup already uses `animate-in`; give it a real entrance. */
+.animate-in { animation: swmsRise 0.4s var(--ease-out) both; }
+.animate-in.zoom-in-95, .animate-in.zoom-in { animation-name: swmsPop; animation-duration: 0.22s; }
+
+/* Children of .stagger reveal one after another */
+.stagger > * { animation: swmsRise 0.45s var(--ease-out) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 70ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 210ms; }
+.stagger > *:nth-child(5) { animation-delay: 280ms; }
+.stagger > *:nth-child(n + 6) { animation-delay: 340ms; }
+
+.skeleton {
+  background: linear-gradient(90deg, #efe8d8 25%, #f8f3e6 37%, #efe8d8 63%);
+  background-size: 200% 100%;
+  animation: swmsShimmer 1.4s linear infinite;
+  border-radius: 0.75rem;
+}
+
+.pulse-ring { animation: swmsPulseRing 1.8s ease-out infinite; }
+
+.swms-install-in { animation: swmsRise 0.5s var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d6cdb8; border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #b9ae93; background-clip: content-box; }

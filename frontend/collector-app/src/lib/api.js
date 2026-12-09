@@ -1,41 +1,40 @@
-// ─── Collector API Client ─────────────────────────────────────────────────────
-// Proxies through Vite to http://localhost:3000
+import { getToken, clearSession } from './store.js';
 
 const BASE = import.meta.env.VITE_API_URL || '/api';
-const COLLECTOR_USER_ID = 'usr_demo_customer';
 
 async function request(endpoint, options = {}) {
+  const token = getToken();
   const headers = {
     'Content-Type': 'application/json',
-    'x-user-id': COLLECTOR_USER_ID,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
   const url = `${BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
   const res = await fetch(url, { ...options, headers });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && token) {
+      clearSession();
+      window.dispatchEvent(new Event('swms:collector-signed-out'));
+    }
     throw new Error(body.error || `HTTP ${res.status}`);
   }
   return res.json();
 }
 
-// ─── Pickups ──────────────────────────────────────────────────────────────────
-export const getAllPickups = async () => {
-  try {
-    return await request('/collector/pickups');
-  } catch {
-    return await request('/pickups');
-  }
-};
+// ─── Sign in ──────────────────────────────────────────────────────────────────
+export const requestLoginCode = (phone) =>
+  request('/collector/auth/request', { method: 'POST', body: JSON.stringify({ phone }) });
+
+export const verifyLoginCode = (phone, code) =>
+  request('/collector/auth/verify', { method: 'POST', body: JSON.stringify({ phone, code }) });
+
+// ─── Pickups (the server returns only pickups assigned to the signed-in collector) ──
+export const getAllPickups = () => request('/collector/pickups');
 
 export const getPickup = async (id) => {
-  try {
-    const res = await request(`/collector/pickups/${id}`);
-    return res.pickup || res;
-  } catch {
-    const res = await request(`/pickups/${id}`);
-    return res.pickup || res;
-  }
+  const res = await request(`/collector/pickups/${id}`);
+  return res.pickup || res;
 };
 
 /** Starts the animated driving simulation in backend & customer app */
@@ -59,12 +58,10 @@ export const verifyDoorstepOtp = (pickupId, code) =>
     body: JSON.stringify({ pickupId, code }),
   });
 
-// ─── Notifications & SSE ──────────────────────────────────────────────────────
-export const getNotifications = () => request('/notifications');
-export const markAllRead      = () => request('/notifications/read-all', { method: 'POST' });
-
+// ─── Live updates ─────────────────────────────────────────────────────────────
+// EventSource cannot send headers, so the token goes in the query string.
 export function openStream() {
-  return new EventSource(`${BASE}/notifications/stream?userId=${COLLECTOR_USER_ID}`);
+  return new EventSource(`${BASE}/collector/stream?token=${encodeURIComponent(getToken())}`);
 }
 
 // ─── Formatting Helpers ───────────────────────────────────────────────────────

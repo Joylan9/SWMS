@@ -13,35 +13,66 @@ import {
   Complaint,
 } from './types';
 
-const USER_STORAGE_KEY = 'swms_user_id';
+const TOKEN_KEY = 'swms_token';
 
-export function getActiveUserId(): string {
-  if (typeof window === 'undefined') return 'usr_demo_customer';
-  return localStorage.getItem(USER_STORAGE_KEY) || 'usr_demo_customer';
+export function getToken(): string | null {
+  return typeof window === 'undefined' ? null : localStorage.getItem(TOKEN_KEY);
 }
 
-export function setActiveUserId(id: string): void {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(USER_STORAGE_KEY, id);
+export function setToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+/** URL for the live notification stream. EventSource cannot send headers, so the token rides in the query. */
+export function streamUrl(): string {
+  return `/api/notifications/stream?token=${encodeURIComponent(getToken() ?? '')}`;
+}
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number, public code?: string) {
+    super(message);
   }
 }
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
   headers.set('Content-Type', 'application/json');
-  headers.set('x-user-id', getActiveUserId());
+  const token = getToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const res = await fetch(`/api${endpoint}`, {
-    ...options,
-    headers,
-  });
+  const res = await fetch(`/api${endpoint}`, { ...options, headers });
 
   if (!res.ok) {
-    const errorBody = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(errorBody.error || errorBody.message || 'Request failed');
+    const body = await res.json().catch(() => ({ error: res.statusText }));
+    if (res.status === 401 && token) {
+      setToken(null);
+      window.dispatchEvent(new Event('swms:signed-out'));
+    }
+    if (body.code === 'CONSENT_REQUIRED') window.dispatchEvent(new Event('swms:consent-required'));
+    throw new ApiError(body.error || body.message || 'Request failed', res.status, body.code);
   }
 
   return res.json();
+}
+
+export interface PrivacyNotice {
+  version: string;
+  effectiveDate: string;
+  fiduciary: string;
+  purposes: Array<{ id: string; required: boolean; label: string; description: string }>;
+  dataWeCollect: Array<{ item: string; why: string }>;
+  sharing: string[];
+  retention: string[];
+  rights: string[];
+  grievance: { configured: boolean; name: string; email: string; address: string; responseDays: number };
+}
+
+export interface ConsentState {
+  noticeVersion: string;
+  required: boolean;
+  purposes: Record<string, { granted: boolean; noticeVersion: string | null; at: string | null }>;
 }
 
 export const api = {
@@ -57,6 +88,8 @@ export const api = {
     user: User;
     profile: CustomerProfile;
     needsOnboarding: boolean;
+    token: string;
+    consentRequired: boolean;
   }>('/auth/otp/verify', {
     method: 'POST',
     body: JSON.stringify({ phone, code }),
@@ -67,7 +100,16 @@ export const api = {
     profile: CustomerProfile;
     defaultAddress?: Address;
     needsOnboarding: boolean;
+    consentRequired: boolean;
   }>('/auth/session'),
+
+  // Privacy (DPDP)
+  getPrivacyNotice: () => request<PrivacyNotice>('/privacy/notice'),
+  getConsents: () => request<ConsentState>('/privacy/consents'),
+  saveConsents: (purposes: Record<string, boolean>, source: 'signup' | 'privacy-centre') =>
+    request<ConsentState>('/privacy/consents', { method: 'POST', body: JSON.stringify({ purposes, source }) }),
+  exportMyData: () => request<Record<string, unknown>>('/privacy/export'),
+  deleteMyAccount: () => request<{ success: boolean }>('/privacy/account', { method: 'DELETE' }),
 
   submitOnboarding: (data: {
     name: string;

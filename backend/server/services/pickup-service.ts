@@ -248,14 +248,15 @@ export function advancePickupStatus(
       pickupId,
       pin: otp.rawCode,
     });
+    // The collector must ask the customer for the PIN; staff streams only see it in development demos.
     realtimeBus.broadcast('doorstep_pin_generated', {
       pickupId,
-      pin: otp.rawCode,
+      ...(process.env.NODE_ENV !== 'production' ? { pin: otp.rawCode } : {}),
     });
     realtimeBus.emitToUser(pickup.customerId, 'notification', {
       id: `notif_pin_${Date.now()}`,
       userId: pickup.customerId,
-      title: 'Collector Arrived! 📍',
+      title: 'Collector arrived',
       body: `Your collector is at the door. Share verification PIN [${otp.rawCode}] after weighing.`,
       type: 'PICKUP',
       read: false,

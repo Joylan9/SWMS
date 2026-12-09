@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useDialog } from './useDialog';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -16,6 +17,9 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = 'lg',
 }) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(panelRef, isOpen, onClose);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -42,25 +46,32 @@ export const Modal: React.FC<ModalProps> = ({
       {/* Backdrop */}
       <div
         onClick={onClose}
+        aria-hidden="true"
         className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
       />
 
       {/* Sheet on mobile, Dialog on desktop */}
       <div
-        className={`relative w-full ${maxWidthClass} bg-white rounded-t-3xl sm:rounded-3xl border border-[#E6E1D6] shadow-2xl max-h-[92vh] sm:max-h-[85vh] flex flex-col z-10 overflow-hidden transform animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title || 'Dialog'}
+        tabIndex={-1}
+        className={`relative w-full ${maxWidthClass} bg-white rounded-t-3xl sm:rounded-3xl border border-[#E7DFCD] shadow-2xl max-h-[92vh] sm:max-h-[85vh] flex flex-col z-10 overflow-hidden transform animate-in slide-in-from-bottom sm:zoom-in-95 duration-200`}
       >
         {/* Mobile handle indicator */}
         <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mt-3 mb-1 sm:hidden shrink-0" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6E1D6] shrink-0">
-          <h3 className="text-lg font-black text-[#16181D] tracking-tight">{title || ''}</h3>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7DFCD] shrink-0">
+          <h3 className="text-lg font-black text-[#0F1B15] tracking-tight">{title || ''}</h3>
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close"
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-800 transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden />
           </button>
         </div>
 

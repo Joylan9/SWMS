@@ -29,8 +29,8 @@ export default function Marketplace() {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', margin: 0 }}>Recyclable Marketplace</h1>
-          <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>Customer scrap, bulk recyclable lots, and peer-to-peer exchange listings</p>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#0F1B15', margin: 0 }}>Recyclable Marketplace</h1>
+          <p style={{ fontSize: 13, color: '#5C6A62', margin: '4px 0 0' }}>Customer scrap, bulk recyclable lots, and peer-to-peer exchange listings</p>
         </div>
         <button
           onClick={fetchListings}
@@ -43,10 +43,10 @@ export default function Marketplace() {
         </button>
       </div>
 
-      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E7DFCD', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
           <thead>
-            <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E5E7EB', color: '#6B7280', fontSize: 12 }}>
+            <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E7DFCD', color: '#5C6A62', fontSize: 12 }}>
               <th style={{ padding: '12px 18px' }}>Title</th>
               <th style={{ padding: '12px 18px' }}>Seller</th>
               <th style={{ padding: '12px 18px' }}>Material</th>
@@ -57,9 +57,9 @@ export default function Marketplace() {
           </thead>
           <tbody>
             {loading && listings.length === 0 ? (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>Loading marketplace listings...</td></tr>
+              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#6B756E' }}>Loading marketplace listings...</td></tr>
             ) : listings.length === 0 ? (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#9CA3AF' }}>No marketplace listings found.</td></tr>
+              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: '#6B756E' }}>No marketplace listings found.</td></tr>
             ) : (
               listings.map((l) => (
                 <tr key={l.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
@@ -69,7 +69,7 @@ export default function Marketplace() {
                   <td style={{ padding: '14px 18px' }}>{l.quantityKg} kg</td>
                   <td style={{ padding: '14px 18px', fontWeight: 600 }}>₹{((l.priceMinor || 0) / 100).toFixed(0)}</td>
                   <td style={{ padding: '14px 18px' }}>
-                    <span style={{ padding: '3px 8px', borderRadius: 9999, fontSize: 11, fontWeight: 700, background: l.status === 'ACTIVE' ? '#DCFCE7' : '#F3F4F6', color: l.status === 'ACTIVE' ? '#15803D' : '#6B7280' }}>
+                    <span style={{ padding: '3px 8px', borderRadius: 9999, fontSize: 11, fontWeight: 700, background: l.status === 'ACTIVE' ? '#E4F1EA' : '#F3F4F6', color: l.status === 'ACTIVE' ? '#095C41' : '#5C6A62' }}>
                       {l.status}
                     </span>
                   </td>

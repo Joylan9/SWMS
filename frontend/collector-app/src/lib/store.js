@@ -1,27 +1,23 @@
-// ─── Auth Session Store ───────────────────────────────────────────────────────
-// Persists collector session in localStorage
+// Collector session, kept in localStorage: { token, collector }.
+const KEY = 'swms_collector_session';
 
-const SESSION_KEY = 'swms_collector_session';
-
-/** @returns {{ userId: string, phone: string, collectorId: string, name: string, photoUrl: string, vehicleType: string } | null} */
 export function getSession() {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = localStorage.getItem(KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-/** @param {{ userId: string, phone: string, collectorId: string, name?: string, photoUrl?: string, vehicleType?: string }} session */
 export function setSession(session) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  localStorage.setItem(KEY, JSON.stringify(session));
 }
 
 export function clearSession() {
-  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(KEY);
 }
 
-export function isAuthenticated() {
-  return !!getSession();
+export function getToken() {
+  return getSession()?.token || '';
 }

@@ -24,7 +24,8 @@ import { Avatar } from '../components/ui/Avatar';
 import { Modal } from '../components/ui/Modal';
 import { Badge, PaymentStatusBadge } from '../components/ui/Badge';
 import { CustomerProfile, Address } from '../lib/types';
-import { api, setActiveUserId } from '../lib/api';
+import { api } from '../lib/api';
+import { PrivacyCentre } from './PrivacyCentre';
 import { useToast } from '../components/ui/Toast';
 import InstallSection from '../pwa/InstallSection';
 
@@ -181,33 +182,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     }
   };
 
-  const handleExportData = () => {
-    const exportData = {
-      profile,
-      addresses,
-      paymentHistory,
-      exportedAt: new Date().toISOString(),
-      governance: 'India Digital Personal Data Protection (DPDP) Act Compliance',
-    };
-
-    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `SWMS_Data_Export_${profile?.userId || 'Citizen'}.json`;
-    a.click();
-    success('Data Export Ready', 'Downloaded your citizen profile & pickup history (JSON).');
-  };
-
   return (
     <div className="space-y-6 max-w-5xl mx-auto animate-in fade-in duration-200">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#16181D] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#0F1B15] tracking-tight">
             Account & Settings
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#5C6A62] mt-0.5">
             Manage your personal profile, doorstep addresses, and privacy preferences.
           </p>
         </div>
@@ -227,7 +210,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           { id: 'profile', label: 'Personal Details' },
           { id: 'addresses', label: `Saved Addresses (${addresses.length})` },
           { id: 'payments', label: 'Payment Receipts' },
-          { id: 'privacy', label: 'Privacy & DPDP Act' },
+          { id: 'privacy', label: 'Privacy' },
           { id: 'faq', label: 'Help & FAQ' },
           { id: 'install', label: 'Install App' },
         ].map((tab) => {
@@ -238,8 +221,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               onClick={() => setActiveTab(tab.id as any)}
               className={`px-4 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                 isSelected
-                  ? 'bg-[#1A1B20] text-white shadow-xs'
-                  : 'bg-white text-[#6B7280] hover:text-[#16181D] border border-[#E6E1D6]'
+                  ? 'bg-[#0A1510] text-white shadow-xs'
+                  : 'bg-white text-[#5C6A62] hover:text-[#0F1B15] border border-[#E7DFCD]'
               }`}
             >
               {tab.label}
@@ -252,13 +235,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       {/* TAB 1: PERSONAL DETAILS */}
       {/* ======================================================== */}
       {activeTab === 'profile' && (
-        <Card className="p-6 sm:p-8 max-w-2xl border-2 border-[#E6E1D6] animate-in fade-in duration-150">
+        <Card className="p-6 sm:p-8 max-w-2xl border-2 border-[#E7DFCD] animate-in fade-in duration-150">
           <form onSubmit={handleSaveProfile} className="space-y-5">
             <div className="flex items-center gap-4 pb-4 border-b border-gray-100">
               <Avatar name={name} color={profile?.avatarColor} size="lg" />
               <div>
-                <h3 className="text-lg font-black text-[#16181D]">{name || 'Citizen Recycler'}</h3>
-                <span className="text-xs text-[#3E8E41] font-bold">Verified Swachh Citizen Account</span>
+                <h3 className="text-lg font-black text-[#0F1B15]">{name || 'Citizen Recycler'}</h3>
+                <span className="text-xs text-[#0E7C57] font-bold">Verified Swachh Citizen Account</span>
               </div>
             </div>
 
@@ -277,13 +260,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             />
 
             <div>
-              <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Property Category
               </label>
               <select
                 value={propertyCategory}
                 onChange={(e) => setPropertyCategory(e.target.value)}
-                className="w-full bg-white border border-[#E6E1D6] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none"
               >
                 <option value="Apartment">Apartment / High-Rise Flat</option>
                 <option value="Individual House">Independent House</option>
@@ -293,13 +276,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Segregation Reminder Schedule
               </label>
               <select
                 value={reminderPreference}
                 onChange={(e) => setReminderPreference(e.target.value)}
-                className="w-full bg-white border border-[#E6E1D6] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none"
               >
                 <option value="MORNING_8">Morning (8:00 AM)</option>
                 <option value="EVENING_20">Evening (8:00 PM)</option>
@@ -334,20 +317,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {addresses.map((addr) => (
-              <Card key={addr.id} className="p-5 border-2 border-[#E6E1D6] space-y-3 flex flex-col justify-between">
+              <Card key={addr.id} className="p-5 border-2 border-[#E7DFCD] space-y-3 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-black text-[#16181D] uppercase tracking-wider">
+                    <span className="text-xs font-black text-[#0F1B15] uppercase tracking-wider">
                       {addr.label}
                     </span>
                     {addr.isDefault && (
                       <Badge variant="primary">Default Location</Badge>
                     )}
                   </div>
-                  <h4 className="text-sm font-black text-[#16181D]">{addr.line1}</h4>
-                  <p className="text-xs text-[#6B7280] mt-0.5">{addr.formatted}</p>
+                  <h4 className="text-sm font-black text-[#0F1B15]">{addr.line1}</h4>
+                  <p className="text-xs text-[#5C6A62] mt-0.5">{addr.formatted}</p>
                   {addr.instructions && (
-                    <p className="text-[11px] text-[#3E8E41] font-medium mt-1">
+                    <p className="text-[11px] text-[#0E7C57] font-medium mt-1">
                       Instructions: {addr.instructions}
                     </p>
                   )}
@@ -377,9 +360,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       {/* TAB 3: PAYMENT RECEIPTS */}
       {/* ======================================================== */}
       {activeTab === 'payments' && (
-        <Card className="p-0 overflow-hidden divide-y divide-gray-100 border border-[#E6E1D6] animate-in fade-in duration-150">
+        <Card className="p-0 overflow-hidden divide-y divide-gray-100 border border-[#E7DFCD] animate-in fade-in duration-150">
           {paymentHistory.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#6B7280]">
+            <div className="p-8 text-center text-xs text-[#5C6A62]">
               No past payment receipts. Pay at doorstep or online during pickup.
             </div>
           ) : (
@@ -387,7 +370,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <div key={pmt.id} className="p-4 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-[#16181D]">
+                    <span className="text-xs font-mono font-bold text-[#0F1B15]">
                       #{pmt.id.slice(-8).toUpperCase()}
                     </span>
                     <PaymentStatusBadge status={pmt.status} />
@@ -398,10 +381,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 </div>
 
                 <div className="text-right">
-                  <span className="text-base font-black text-[#16181D] block">
+                  <span className="text-base font-black text-[#0F1B15] block">
                     ₹{(pmt.amountMinor / 100).toFixed(2)}
                   </span>
-                  <span className="text-[10px] text-[#3E8E41] font-bold">Tax Invoice Ready</span>
+                  <span className="text-[10px] text-[#0E7C57] font-bold">Tax Invoice Ready</span>
                 </div>
               </div>
             ))
@@ -412,58 +395,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       {/* ======================================================== */}
       {/* TAB 4: PRIVACY & DPDP ACT COMPLIANCE */}
       {/* ======================================================== */}
-      {activeTab === 'privacy' && (
-        <Card className="p-6 sm:p-8 max-w-2xl border-2 border-[#E6E1D6] space-y-6 animate-in fade-in duration-150">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#3E8E41] mb-1">
-              <Shield className="w-4 h-4" />
-              <span>Digital Personal Data Protection Act (DPDP) 2023</span>
-            </div>
-            <h3 className="text-xl font-black text-[#16181D]">Your Data Rights & Security</h3>
-            <p className="text-xs text-[#6B7280] mt-1 leading-relaxed">
-              SWMS operates under strict data minimization standards. Your location coordinates and waste generation telemetry are encrypted and never sold to third parties.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <div className="p-4 bg-gray-50 rounded-2xl flex items-center justify-between border border-gray-200">
-              <div>
-                <h4 className="text-xs font-black text-[#16181D]">Export All Personal Data</h4>
-                <p className="text-[11px] text-[#6B7280]">
-                  Download a complete portable JSON archive of your profile, pickups, and payments.
-                </p>
-              </div>
-              <Button onClick={handleExportData} variant="secondary" size="sm" className="shrink-0 font-bold">
-                <Download className="w-3.5 h-3.5 mr-1.5" />
-                <span>Export JSON</span>
-              </Button>
-            </div>
-
-            <div className="p-4 bg-red-50/60 rounded-2xl flex items-center justify-between border border-red-200">
-              <div>
-                <h4 className="text-xs font-black text-red-700">Right to Erasure / Delete Account</h4>
-                <p className="text-[11px] text-red-600/80">
-                  Request immediate deletion of phone number, addresses, and account history.
-                </p>
-              </div>
-              <Button
-                onClick={() => {
-                  toast({
-                    type: 'info',
-                    title: 'Erasure Request Logged',
-                    message: 'DPDP Data Officer has registered your erasure request. Processed within 48 hours.',
-                  });
-                }}
-                variant="danger"
-                size="sm"
-                className="shrink-0 font-bold text-xs"
-              >
-                <span>Request Erasure</span>
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
+      {activeTab === 'privacy' && <PrivacyCentre onAccountDeleted={onLogout} />}
 
       {/* ======================================================== */}
       {/* TAB 5: FAQ & CONTACT */}
@@ -472,15 +404,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
       {activeTab === 'faq' && (
         <div className="space-y-4 max-w-3xl animate-in fade-in duration-150">
-          <Card className="p-6 bg-[#E8F5D8] border border-[#8BC83F] flex items-center justify-between">
+          <Card className="p-6 bg-[#E4F1EA] border border-[#D8B25C] flex items-center justify-between">
             <div>
-              <span className="text-xs font-black uppercase text-[#2E7031] block">24/7 Swachh Helpline</span>
-              <h3 className="text-xl font-black text-[#16181D] mt-0.5">+91 824 222 4110</h3>
-              <p className="text-xs text-[#2E7031] mt-1">Mangaluru City Corporation Solid Waste Division</p>
+              <span className="text-xs font-black uppercase text-[#095C41] block">24/7 Swachh Helpline</span>
+              <h3 className="text-xl font-black text-[#0F1B15] mt-0.5">+91 824 222 4110</h3>
+              <p className="text-xs text-[#095C41] mt-1">Mangaluru City Corporation Solid Waste Division</p>
             </div>
             <a
               href="tel:+918242224110"
-              className="px-4 py-2.5 rounded-full bg-[#3E8E41] text-white font-black text-xs shadow-md"
+              className="px-4 py-2.5 rounded-full bg-[#0E7C57] text-white font-black text-xs shadow-md"
             >
               Call Helpline
             </a>
@@ -501,9 +433,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 a: 'Points are computed automatically based on the weight collected and the specific carbon avoidance factor (e.g. 1.6x for plastics, 4.5x for scrap metals). Points can be redeemed for electricity bill vouchers, free compost, and saplings.',
               },
             ].map((item, idx) => (
-              <Card key={idx} className="p-5 border-2 border-[#E6E1D6]">
-                <h4 className="text-sm font-black text-[#16181D] mb-1.5">{item.q}</h4>
-                <p className="text-xs text-[#6B7280] leading-relaxed">{item.a}</p>
+              <Card key={idx} className="p-5 border-2 border-[#E7DFCD]">
+                <h4 className="text-sm font-black text-[#0F1B15] mb-1.5">{item.q}</h4>
+                <p className="text-xs text-[#5C6A62] leading-relaxed">{item.a}</p>
               </Card>
             ))}
           </div>
@@ -520,14 +452,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         >
           <form onSubmit={handleAddAddress} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Address Label
               </label>
               <div className="flex gap-2 mb-2">
                 <select
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
-                  className="flex-1 bg-white border border-[#E6E1D6] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                  className="flex-1 bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none"
                 >
                   <option value="Home">Home</option>
                   <option value="Office">Office / Workspace</option>
@@ -539,7 +471,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   type="button"
                   onClick={handleFetchCurrentGps}
                   disabled={fetchingGps}
-                  className="px-3.5 py-2.5 rounded-2xl bg-[#E8F5D8] hover:bg-[#d8edc0] text-[#2E7031] text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2.5 rounded-2xl bg-[#E4F1EA] hover:bg-[#d8edc0] text-[#095C41] text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
                   title="Detect coordinates from browser GPS"
                 >
                   <Navigation className="w-3.5 h-3.5" />

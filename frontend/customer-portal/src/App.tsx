@@ -13,7 +13,9 @@ import { ComplaintsPage } from './pages/ComplaintsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SchedulePickupWizard } from './pages/SchedulePickupWizard';
 import InstallPrompt from './pwa/InstallPrompt';
-import { api, getActiveUserId, setActiveUserId } from './lib/api';
+import { api, getToken, setToken } from './lib/api';
+import { Logo } from './components/brand/Logo';
+import { ConsentPage } from './pages/ConsentPage';
 import { User, CustomerProfile, Address, Pickup, EcoStats } from './lib/types';
 
 function AppContent() {
@@ -21,6 +23,7 @@ function AppContent() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [needsOnboarding, setNeedsOnboarding] = useState<boolean>(false);
+  const [needsConsent, setNeedsConsent] = useState<boolean>(false);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [pickups, setPickups] = useState<Pickup[]>([]);
   const [stats, setStats] = useState<EcoStats | null>(null);
@@ -33,15 +36,29 @@ function AppContent() {
 
   useEffect(() => {
     loadSession();
+    const signedOut = () => { setUser(null); setProfile(null); setCurrentTab('home'); };
+    const consentNeeded = () => setNeedsConsent(true);
+    window.addEventListener('swms:signed-out', signedOut);
+    window.addEventListener('swms:consent-required', consentNeeded);
+    return () => {
+      window.removeEventListener('swms:signed-out', signedOut);
+      window.removeEventListener('swms:consent-required', consentNeeded);
+    };
   }, []);
 
   const loadSession = async () => {
+    if (!getToken()) {
+      setLoading(false);
+      return;
+    }
     try {
       const session = await api.getSession();
       if (session?.user) {
         setUser(session.user);
         setProfile(session.profile);
         setNeedsOnboarding(session.needsOnboarding);
+        setNeedsConsent(session.consentRequired);
+        if (session.consentRequired) return;
 
         // Load supplementary customer data
         const [addrs, pkps, prof] = await Promise.all([
@@ -72,7 +89,8 @@ function AppContent() {
   };
 
   const handleLogout = () => {
-    setActiveUserId('usr_logged_out');
+    setToken(null);
+    setNeedsConsent(false);
     setUser(null);
     setProfile(null);
     setCurrentTab('home');
@@ -80,12 +98,9 @@ function AppContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F0EDE6] flex flex-col items-center justify-center p-6 text-center antialiased">
-        <div className="w-14 h-14 rounded-3xl bg-[#3E8E41] flex items-center justify-center text-3xl shadow-xl text-white mb-4 animate-bounce">
-          🌱
-        </div>
-        <h2 className="text-xl font-black text-[#16181D]">SWMS Clean City Portal</h2>
-        <p className="text-xs text-[#6B7280] mt-1">Connecting to doorstep recyclable network...</p>
+      <div className="min-h-screen bg-[#F6F2E9] flex flex-col items-center justify-center gap-4" role="status" aria-live="polite">
+        <Logo size={48} />
+        <p className="text-sm text-[#5C6A62]">Loading…</p>
       </div>
     );
   }
@@ -93,6 +108,10 @@ function AppContent() {
   // Not authenticated
   if (!user) {
     return <AuthPage onSuccess={handleAuthSuccess} />;
+  }
+
+  if (needsConsent) {
+    return <ConsentPage onAccepted={() => { setNeedsConsent(false); loadSession(); }} onDecline={handleLogout} />;
   }
 
   // Logged in but hasn't completed 3-step onboarding

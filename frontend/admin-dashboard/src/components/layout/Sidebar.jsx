@@ -24,7 +24,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
       className="fixed left-0 top-0 bottom-0 z-40 flex flex-col overflow-hidden"
       style={{
         background: '#ffffff',
-        borderRight: '1px solid #E5E7EB',
+        borderRight: '1px solid #E7DFCD',
         boxShadow: '2px 0 8px rgba(0,0,0,0.04)',
       }}
     >
@@ -44,7 +44,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
           style={{
             width: 32, height: 32,
             borderRadius: 10,
-            background: 'linear-gradient(135deg, #16A34A 0%, #22C55E 100%)',
+            background: 'linear-gradient(135deg, #0E7C57 0%, #0E7C57 100%)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             flexShrink: 0,
           }}
@@ -61,10 +61,10 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
               transition={{ duration: 0.16 }}
               style={{ overflow: 'hidden', minWidth: 0 }}
             >
-              <p style={{ fontWeight: 800, fontSize: 13, color: '#111827', lineHeight: 1.2, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
-                SwachhaAdmin
+              <p style={{ fontWeight: 800, fontSize: 13, color: '#0F1B15', lineHeight: 1.2, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
+                SWMS Admin
               </p>
-              <p style={{ fontSize: 10, color: '#9CA3AF', marginTop: 1, whiteSpace: 'nowrap' }}>
+              <p style={{ fontSize: 10, color: '#6B756E', marginTop: 1, whiteSpace: 'nowrap' }}>
                 Waste Management System
               </p>
             </motion.div>
@@ -80,13 +80,13 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
           right: -12, top: 52,
           width: 24, height: 24,
           background: '#fff',
-          border: '1px solid #E5E7EB',
+          border: '1px solid #E7DFCD',
           borderRadius: '50%',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           cursor: 'pointer',
           boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
           zIndex: 50,
-          color: '#6B7280',
+          color: '#5C6A62',
         }}
       >
         {collapsed
@@ -116,7 +116,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
                 border: 'none',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
-                background: isActive ? '#F0FDF4' : 'transparent',
+                background: isActive ? '#E4F1EA' : 'transparent',
                 position: 'relative',
                 transition: 'background 0.15s ease',
                 textAlign: 'left',
@@ -133,7 +133,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
                     left: 0, top: 6, bottom: 6,
                     width: 3,
                     borderRadius: '0 3px 3px 0',
-                    background: '#22C55E',
+                    background: '#0E7C57',
                   }}
                 />
               )}
@@ -142,7 +142,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
                 size={17}
                 strokeWidth={isActive ? 2.2 : 1.8}
                 style={{
-                  color: isActive ? '#16A34A' : '#9CA3AF',
+                  color: isActive ? '#0E7C57' : '#6B756E',
                   flexShrink: 0,
                 }}
               />
@@ -157,7 +157,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
                     style={{
                       fontSize: 13,
                       fontWeight: isActive ? 600 : 500,
-                      color: isActive ? '#15803D' : '#4B5563',
+                      color: isActive ? '#095C41' : '#44504A',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                     }}
@@ -176,7 +176,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
             width: 32, height: 32, borderRadius: 10, flexShrink: 0,
-            background: 'linear-gradient(135deg, #16A34A, #22C55E)',
+            background: 'linear-gradient(135deg, #0E7C57, #0E7C57)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 11, fontWeight: 800, color: '#fff',
           }}>
@@ -191,10 +191,10 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
                 exit={{ opacity: 0, x: -6 }}
                 style={{ flex: 1, minWidth: 0 }}
               >
-                <p style={{ fontSize: 12, fontWeight: 700, color: '#111827', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <p style={{ fontSize: 12, fontWeight: 700, color: '#0F1B15', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   admin@swms.local
                 </p>
-                <p style={{ fontSize: 10, color: '#16A34A', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                <p style={{ fontSize: 10, color: '#0E7C57', fontWeight: 600, whiteSpace: 'nowrap' }}>
                   System Administrator
                 </p>
               </motion.div>
@@ -208,7 +208,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                style={{ color: '#9CA3AF', background: 'none', border: 'none', cursor: 'pointer', padding: 4, flexShrink: 0 }}
+                style={{ color: '#6B756E', background: 'none', border: 'none', cursor: 'pointer', padding: 4, flexShrink: 0 }}
                 title="Sign out"
               >
                 <LogOut size={14} />

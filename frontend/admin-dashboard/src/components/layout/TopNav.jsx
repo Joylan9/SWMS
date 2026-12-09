@@ -14,7 +14,7 @@ export default function TopNav({ dark, setDark, onLogout }) {
   const notifications = [
     { id: 1, title: 'Pickup Delayed', desc: 'PK-1042 delayed by 18 min', dot: '#F59E0B', time: '5m' },
     { id: 2, title: 'Missed Pickup', desc: 'PK-1037 · Arun Nair needs attention', dot: '#EF4444', time: '1h' },
-    { id: 3, title: 'New Vendor Joined', desc: 'EcoGreen Recyclers registered', dot: '#22C55E', time: '2h' },
+    { id: 3, title: 'New Vendor Joined', desc: 'EcoGreen Recyclers registered', dot: '#0E7C57', time: '2h' },
   ];
 
   const btnStyle = {
@@ -50,10 +50,10 @@ export default function TopNav({ dark, setDark, onLogout }) {
 
           {/* Date/time — hidden on small screens */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', marginRight: 4, lineHeight: 1.3 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: dark ? '#F9FAFB' : '#111827', fontVariantNumeric: 'tabular-nums' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: dark ? '#F9FAFB' : '#0F1B15', fontVariantNumeric: 'tabular-nums' }}>
               {formatted}
             </span>
-            <span style={{ fontSize: 10, color: '#9CA3AF' }}>{shortDate}</span>
+            <span style={{ fontSize: 10, color: '#6B756E' }}>{shortDate}</span>
           </div>
 
           {/* Dark mode */}
@@ -63,7 +63,7 @@ export default function TopNav({ dark, setDark, onLogout }) {
             style={btnStyle}
             title={dark ? 'Light mode' : 'Dark mode'}
           >
-            {dark ? <Sun size={15} color="#FBBF24" /> : <Moon size={15} color="#6B7280" />}
+            {dark ? <Sun size={15} color="#FBBF24" /> : <Moon size={15} color="#5C6A62" />}
           </motion.button>
 
           {/* Notifications */}
@@ -74,7 +74,7 @@ export default function TopNav({ dark, setDark, onLogout }) {
               style={btnStyle}
               title="Notifications"
             >
-              <Bell size={15} color="#6B7280" />
+              <Bell size={15} color="#5C6A62" />
               <span style={{
                 position: 'absolute', top: 5, right: 5,
                 width: 16, height: 16,
@@ -97,14 +97,14 @@ export default function TopNav({ dark, setDark, onLogout }) {
                     position: 'absolute', right: 0, top: 'calc(100% + 8px)',
                     width: 300, borderRadius: 14,
                     background: dark ? '#1A1D27' : '#fff',
-                    border: `1px solid ${dark ? '#2D3142' : '#E5E7EB'}`,
+                    border: `1px solid ${dark ? '#2D3142' : '#E7DFCD'}`,
                     boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
                     overflow: 'hidden',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: `1px solid ${dark ? '#2D3142' : '#F3F4F6'}` }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: dark ? '#F9FAFB' : '#111827' }}>Notifications</span>
-                    <button style={{ fontSize: 11, fontWeight: 600, color: '#22C55E', background: 'none', border: 'none', cursor: 'pointer' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: dark ? '#F9FAFB' : '#0F1B15' }}>Notifications</span>
+                    <button style={{ fontSize: 11, fontWeight: 600, color: '#0E7C57', background: 'none', border: 'none', cursor: 'pointer' }}>
                       Mark all read
                     </button>
                   </div>
@@ -121,10 +121,10 @@ export default function TopNav({ dark, setDark, onLogout }) {
                     >
                       <div style={{ width: 8, height: 8, borderRadius: '50%', background: n.dot, flexShrink: 0, marginTop: 4 }} />
                       <div style={{ flex: 1 }}>
-                        <p style={{ fontSize: 12, fontWeight: 600, color: dark ? '#F9FAFB' : '#111827' }}>{n.title}</p>
-                        <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 1 }}>{n.desc}</p>
+                        <p style={{ fontSize: 12, fontWeight: 600, color: dark ? '#F9FAFB' : '#0F1B15' }}>{n.title}</p>
+                        <p style={{ fontSize: 11, color: '#6B756E', marginTop: 1 }}>{n.desc}</p>
                       </div>
-                      <span style={{ fontSize: 10, color: '#9CA3AF', flexShrink: 0 }}>{n.time}</span>
+                      <span style={{ fontSize: 10, color: '#6B756E', flexShrink: 0 }}>{n.time}</span>
                     </div>
                   ))}
                 </motion.div>
@@ -141,19 +141,19 @@ export default function TopNav({ dark, setDark, onLogout }) {
               style={{
                 display: 'flex', alignItems: 'center', gap: 8,
                 padding: '4px 10px 4px 4px',
-                borderRadius: 10, border: `1px solid ${dark ? '#2D3142' : '#E5E7EB'}`,
+                borderRadius: 10, border: `1px solid ${dark ? '#2D3142' : '#E7DFCD'}`,
                 background: dark ? 'rgba(255,255,255,0.04)' : '#fff',
                 cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
               <div style={{
                 width: 28, height: 28, borderRadius: 8,
-                background: 'linear-gradient(135deg, #16A34A, #22C55E)',
+                background: 'linear-gradient(135deg, #0E7C57, #0E7C57)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 11, fontWeight: 800, color: '#fff',
               }}>AD</div>
               <span style={{ fontSize: 12, fontWeight: 600, color: dark ? '#F9FAFB' : '#374151' }}>Admin</span>
-              <ChevronDown size={12} color="#9CA3AF" />
+              <ChevronDown size={12} color="#6B756E" />
             </motion.button>
 
             <AnimatePresence>
@@ -167,24 +167,24 @@ export default function TopNav({ dark, setDark, onLogout }) {
                     position: 'absolute', right: 0, top: 'calc(100% + 8px)',
                     width: 188, borderRadius: 14,
                     background: dark ? '#1A1D27' : '#fff',
-                    border: `1px solid ${dark ? '#2D3142' : '#E5E7EB'}`,
+                    border: `1px solid ${dark ? '#2D3142' : '#E7DFCD'}`,
                     boxShadow: '0 12px 32px rgba(0,0,0,0.12)',
                     padding: 6, overflow: 'hidden',
                   }}
                 >
                   <div style={{ padding: '8px 10px 10px', marginBottom: 2 }}>
-                    <p style={{ fontSize: 12, fontWeight: 700, color: dark ? '#F9FAFB' : '#111827' }}>SWMS Administrator</p>
-                    <p style={{ fontSize: 10, color: '#16A34A', fontWeight: 600, marginTop: 1 }}>admin@swms.local</p>
+                    <p style={{ fontSize: 12, fontWeight: 700, color: dark ? '#F9FAFB' : '#0F1B15' }}>SWMS Administrator</p>
+                    <p style={{ fontSize: 10, color: '#0E7C57', fontWeight: 600, marginTop: 1 }}>admin@swms.local</p>
                   </div>
                   <div style={{ height: 1, background: dark ? '#2D3142' : '#F3F4F6', marginBottom: 4 }} />
                   {['My Profile', 'Account Settings', 'Help & Support'].map(item => (
                     <button key={item} style={{
                       width: '100%', textAlign: 'left', padding: '7px 10px',
-                      borderRadius: 8, fontSize: 12, color: dark ? '#E5E7EB' : '#374151',
+                      borderRadius: 8, fontSize: 12, color: dark ? '#E7DFCD' : '#374151',
                       fontFamily: 'inherit', background: 'none', border: 'none', cursor: 'pointer',
                       transition: 'background 0.1s',
                     }}
-                    onMouseEnter={e => e.currentTarget.style.background = dark ? 'rgba(255,255,255,0.04)' : '#F0FDF4'}
+                    onMouseEnter={e => e.currentTarget.style.background = dark ? 'rgba(255,255,255,0.04)' : '#E4F1EA'}
                     onMouseLeave={e => e.currentTarget.style.background = 'none'}
                     >
                       {item}

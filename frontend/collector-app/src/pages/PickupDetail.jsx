@@ -50,7 +50,7 @@ export function PickupDetail({ pickupId, onBack }) {
     },
     doorstep_pin_generated: (data) => {
       if (data.pickupId === pickupId) {
-        success('Customer PIN Ready! 🔐', 'Customer has received their 4-digit doorstep PIN.');
+        success('PIN ready', 'Ask the customer for their 4-digit doorstep PIN.');
         load();
       }
     },
@@ -62,10 +62,10 @@ export function PickupDetail({ pickupId, onBack }) {
     try {
       if (pickup.status === 'ASSIGNED' || pickup.status === 'ACCEPTED' || pickup.status === 'REQUESTED') {
         await simulateDrive(pickup.id);
-        success('Simulation Started 🚚', 'Driving towards customer. Customer app is now live-tracking!');
+        success('Pickup started', 'The customer can now track you live.');
       } else if (pickup.status === 'EN_ROUTE') {
         await markArrived(pickup.id);
-        success('Arrived at Doorstep 📍', 'Doorstep PIN has been generated on customer app.');
+        success('Arrived', 'The customer has been sent their doorstep PIN.');
       } else if (['ARRIVED', 'COLLECTING', 'COLLECTED'].includes(pickup.status)) {
         setShowOTP(true);
       }
@@ -79,7 +79,7 @@ export function PickupDetail({ pickupId, onBack }) {
 
   async function handleOTPVerified() {
     setShowOTP(false);
-    success('Pickup Verified & Completed! 🎉', 'Customer eco points awarded.');
+    success('Pickup completed', 'Eco points have been added to the customer.');
     await load();
   }
 
@@ -87,8 +87,8 @@ export function PickupDetail({ pickupId, onBack }) {
     return (
       <div className="space-y-4">
         <div className="h-9 w-32 bg-white rounded-full animate-pulse" />
-        <div className="bg-white rounded-3xl h-64 animate-pulse border border-[#E6E1D6]" />
-        <div className="bg-white rounded-3xl h-40 animate-pulse border border-[#E6E1D6]" />
+        <div className="bg-white rounded-2xl h-64 animate-pulse border border-[#E7DFCD]" />
+        <div className="bg-white rounded-2xl h-40 animate-pulse border border-[#E7DFCD]" />
       </div>
     );
   }
@@ -106,22 +106,22 @@ export function PickupDetail({ pickupId, onBack }) {
       <div className="flex items-center gap-3">
         <button
           onClick={onBack}
-          className="w-10 h-10 rounded-full bg-white border border-[#E6E1D6] flex items-center justify-center hover:bg-[#F0EDE6] transition-colors cursor-pointer shadow-xs"
+          className="w-10 h-10 rounded-full bg-white border border-[#E7DFCD] flex items-center justify-center hover:bg-[#F6F2E9] transition-colors cursor-pointer shadow-xs"
         >
-          <ArrowLeft className="w-5 h-5 text-[#16181D]" />
+          <ArrowLeft className="w-5 h-5 text-[#0F1B15]" />
         </button>
         <div>
-          <h1 className="text-lg font-black text-[#16181D] leading-tight">Pickup Details</h1>
-          <p className="text-xs text-[#6B7280] font-mono">#{pickup.id.slice(-8)}</p>
+          <h1 className="text-lg font-black text-[#0F1B15] leading-tight">Pickup Details</h1>
+          <p className="text-xs text-[#5C6A62] font-mono">#{pickup.id.slice(-8)}</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <StatusBadge status={pickup.status} />
           <button
             onClick={load}
-            className="w-9 h-9 rounded-full bg-white border border-[#E6E1D6] flex items-center justify-center cursor-pointer hover:bg-gray-50"
+            className="w-9 h-9 rounded-full bg-white border border-[#E7DFCD] flex items-center justify-center cursor-pointer hover:bg-gray-50"
             title="Refresh"
           >
-            <RefreshCw className="w-4 h-4 text-[#6B7280]" />
+            <RefreshCw className="w-4 h-4 text-[#5C6A62]" />
           </button>
         </div>
       </div>
@@ -129,14 +129,14 @@ export function PickupDetail({ pickupId, onBack }) {
       {/* ── Customer Info Card ────────────────────────────────────────────── */}
       <Card className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#E8F5D8] flex items-center justify-center text-xl font-black text-[#2E7031]">
+          <div className="w-12 h-12 rounded-2xl bg-[#E4F1EA] flex items-center justify-center text-xl font-black text-[#095C41]">
             {(pickup.customerName || 'C')[0].toUpperCase()}
           </div>
           <div>
-            <h3 className="text-base font-black text-[#16181D]">
+            <h3 className="text-base font-black text-[#0F1B15]">
               {pickup.customerName || 'Customer'}
             </h3>
-            <p className="text-xs font-semibold text-[#6B7280]">
+            <p className="text-xs font-semibold text-[#5C6A62]">
               {pickup.customerPhone ? `+91 ${pickup.customerPhone}` : 'SWMS Citizen Recycler'}
             </p>
           </div>
@@ -144,7 +144,7 @@ export function PickupDetail({ pickupId, onBack }) {
         {pickup.customerPhone && (
           <a
             href={`tel:${pickup.customerPhone}`}
-            className="w-10 h-10 rounded-full bg-[#E8F5D8] text-[#3E8E41] hover:bg-[#3E8E41] hover:text-white flex items-center justify-center transition-colors shadow-xs"
+            className="w-10 h-10 rounded-full bg-[#E4F1EA] text-[#0E7C57] hover:bg-[#0E7C57] hover:text-white flex items-center justify-center transition-colors shadow-xs"
             title="Call Customer"
           >
             <Phone className="w-4 h-4" />
@@ -154,16 +154,16 @@ export function PickupDetail({ pickupId, onBack }) {
 
       {/* ── Live Map & Pickup Location ─────────────────────────────────────── */}
       <Card className="!p-0 overflow-hidden shadow-sm">
-        <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-[#E6E1D6]">
-          <h2 className="text-sm font-black text-[#16181D] flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#3E8E41]" />
+        <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-[#E7DFCD]">
+          <h2 className="text-sm font-black text-[#0F1B15] flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-[#0E7C57]" />
             Pickup Location
           </h2>
           <a
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-xs font-bold text-[#3E8E41] hover:underline"
+            className="flex items-center gap-1 text-xs font-bold text-[#0E7C57] hover:underline"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             Open in Google Maps
@@ -172,10 +172,10 @@ export function PickupDetail({ pickupId, onBack }) {
 
         {/* Live Simulation Banner */}
         {isEnRoute && (
-          <div className="px-5 py-2.5 bg-blue-50 border-b border-blue-200 flex items-center justify-between animate-pulse">
+          <div className="px-5 py-2.5 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-black text-blue-800">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
-              Driving to Customer (Simulation Active)
+              On the way to the customer
             </div>
             {liveETA && (
               <span className="text-xs font-bold text-blue-700">
@@ -195,15 +195,15 @@ export function PickupDetail({ pickupId, onBack }) {
 
         {/* Address Card Section */}
         <div className="p-5 space-y-1.5">
-          <p className="text-sm font-black text-[#16181D]">{addr.label || 'Customer Doorstep'}</p>
-          <p className="text-xs text-[#6B7280] leading-relaxed">{addr.formatted || addr.line1 || 'Mangaluru'}</p>
+          <p className="text-sm font-black text-[#0F1B15]">{addr.label || 'Customer Doorstep'}</p>
+          <p className="text-xs text-[#5C6A62] leading-relaxed">{addr.formatted || addr.line1 || 'Mangaluru'}</p>
           {addr.landmark && (
-            <p className="text-xs text-[#16181D] font-semibold pt-1">
-              📍 Landmark: {addr.landmark}
+            <p className="text-xs text-[#0F1B15] font-semibold pt-1">
+              Landmark: {addr.landmark}
             </p>
           )}
           {addr.instructions && (
-            <div className="mt-2 p-2.5 bg-[#F0EDE6] rounded-xl text-xs text-[#16181D]">
+            <div className="mt-2 p-2.5 bg-[#F6F2E9] rounded-xl text-xs text-[#0F1B15]">
               <span className="font-bold">Entry Instructions: </span>{addr.instructions}
             </div>
           )}
@@ -214,28 +214,28 @@ export function PickupDetail({ pickupId, onBack }) {
       <Card>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#6B7280] mb-1">Scheduled Date</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-[#5C6A62] mb-1">Scheduled Date</p>
             <div className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-[#3E8E41]" />
-              <span className="text-sm font-bold text-[#16181D]">{pickup.scheduledDate}</span>
+              <Calendar className="w-4 h-4 text-[#0E7C57]" />
+              <span className="text-sm font-bold text-[#0F1B15]">{pickup.scheduledDate}</span>
             </div>
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#6B7280] mb-1">Slot</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-[#5C6A62] mb-1">Slot</p>
             <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#3E8E41]" />
-              <span className="text-sm font-bold text-[#16181D]">{pickup.scheduledSlot}</span>
+              <Clock className="w-4 h-4 text-[#0E7C57]" />
+              <span className="text-sm font-bold text-[#0F1B15]">{pickup.scheduledSlot}</span>
             </div>
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#6B7280] mb-1">Total Payout</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-[#5C6A62] mb-1">Total Payout</p>
             <div className="flex items-center gap-1">
               <IndianRupee className="w-4 h-4 text-[#856404]" />
-              <span className="text-sm font-black text-[#16181D]">{fmt.rupees(pickup.totalAmountMinor)}</span>
+              <span className="text-sm font-black text-[#0F1B15]">{fmt.rupees(pickup.totalAmountMinor)}</span>
             </div>
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-wider text-[#6B7280] mb-1">Payment</p>
+            <p className="text-[10px] font-black uppercase tracking-wider text-[#5C6A62] mb-1">Payment</p>
             <Badge variant={pickup.paymentStatus === 'SUCCESS' ? 'success' : 'warning'}>
               {pickup.paymentMode === 'PAY_NOW' ? 'Paid Online' : 'Pay at Doorstep'}
             </Badge>
@@ -250,41 +250,41 @@ export function PickupDetail({ pickupId, onBack }) {
 
       {/* ── Waste Items List ──────────────────────────────────────────────── */}
       <Card>
-        <h3 className="text-sm font-black text-[#16181D] mb-3 flex items-center gap-2">
-          <Package className="w-4 h-4 text-[#3E8E41]" />
+        <h3 className="text-sm font-black text-[#0F1B15] mb-3 flex items-center gap-2">
+          <Package className="w-4 h-4 text-[#0E7C57]" />
           Recyclables to Collect
         </h3>
         <div className="space-y-2.5">
           {(pickup.items || []).map((item, i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-b border-[#F0EDE6] last:border-0">
+            <div key={i} className="flex items-center justify-between py-2 border-b border-[#F6F2E9] last:border-0">
               <div>
-                <p className="text-sm font-bold text-[#16181D] capitalize">
+                <p className="text-sm font-bold text-[#0F1B15] capitalize">
                   {item.wasteTypeId?.replace('wt_', '').replace(/_/g, ' ')}
                 </p>
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-[#5C6A62]">
                   {item.numberOfBags} × {item.bagSize?.toLowerCase()} bag{item.numberOfBags > 1 ? 's' : ''}
                 </p>
               </div>
-              <span className="text-sm font-black text-[#3E8E41]">{fmt.rupees(item.lineTotalMinor)}</span>
+              <span className="text-sm font-black text-[#0E7C57]">{fmt.rupees(item.lineTotalMinor)}</span>
             </div>
           ))}
           <div className="flex items-center justify-between pt-2">
-            <span className="text-sm font-black text-[#16181D]">Grand Total</span>
-            <span className="text-base font-black text-[#3E8E41]">{fmt.rupees(pickup.totalAmountMinor)}</span>
+            <span className="text-sm font-black text-[#0F1B15]">Grand Total</span>
+            <span className="text-base font-black text-[#0E7C57]">{fmt.rupees(pickup.totalAmountMinor)}</span>
           </div>
         </div>
       </Card>
 
       {/* ── Doorstep Verification Section (When Arrived) ──────────────────── */}
       {isAtDoor && (
-        <Card className="border-2 border-[#F5C518] bg-amber-50/40">
+        <Card className="border-2 border-[#D8B25C] bg-amber-50/40">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#F5C518] text-[#16181D] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#D8B25C] text-[#0F1B15] flex items-center justify-center shrink-0">
               <KeyRound className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <h4 className="text-sm font-black text-[#16181D]">Doorstep Verification Required</h4>
-              <p className="text-xs text-[#6B7280] mt-0.5 leading-relaxed">
+              <h4 className="text-sm font-black text-[#0F1B15]">Doorstep Verification Required</h4>
+              <p className="text-xs text-[#5C6A62] mt-0.5 leading-relaxed">
                 The customer has received a 4-digit PIN on their SWMS app. Ask for the code to verify collection.
               </p>
               <Button
@@ -303,15 +303,15 @@ export function PickupDetail({ pickupId, onBack }) {
 
       {/* ── Completed Card ────────────────────────────────────────────────── */}
       {isDone && (
-        <Card className="border-2 border-[#3E8E41]/30 bg-[#E8F5D8]/40">
+        <Card className="border-2 border-[#0E7C57]/30 bg-[#E4F1EA]/40">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#3E8E41] text-white flex items-center justify-center text-3xl shadow-sm shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#0E7C57] text-white flex items-center justify-center text-3xl shadow-sm shrink-0">
               ✓
             </div>
             <div>
-              <h4 className="text-base font-black text-[#16181D]">Pickup Successfully Completed!</h4>
-              <p className="text-sm font-bold text-[#3E8E41]">Payout: {fmt.rupees(pickup.totalAmountMinor)}</p>
-              <p className="text-xs text-[#6B7280] mt-0.5">Eco points credited to customer account.</p>
+              <h4 className="text-base font-black text-[#0F1B15]">Pickup completed</h4>
+              <p className="text-sm font-bold text-[#0E7C57]">Payout: {fmt.rupees(pickup.totalAmountMinor)}</p>
+              <p className="text-xs text-[#5C6A62] mt-0.5">Eco points credited to customer account.</p>
             </div>
           </div>
         </Card>
@@ -319,7 +319,7 @@ export function PickupDetail({ pickupId, onBack }) {
 
       {/* ── Status Timeline ───────────────────────────────────────────────── */}
       <Card>
-        <h3 className="text-sm font-black text-[#16181D] mb-4">Tracking History</h3>
+        <h3 className="text-sm font-black text-[#0F1B15] mb-4">Tracking History</h3>
         <div className="space-y-0">
           {(pickup.history || []).map((h, i) => {
             const isLast = i === pickup.history.length - 1;
@@ -327,15 +327,15 @@ export function PickupDetail({ pickupId, onBack }) {
               <div key={h.id || i} className="flex gap-3">
                 <div className="flex flex-col items-center">
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
-                    isLast ? 'bg-[#3E8E41] text-white' : 'bg-[#E8F5D8] text-[#2E7031]'
+                    isLast ? 'bg-[#0E7C57] text-white' : 'bg-[#E4F1EA] text-[#095C41]'
                   }`}>
                     {isLast ? '●' : '✓'}
                   </div>
-                  {!isLast && <div className="w-0.5 h-6 bg-[#E6E1D6] my-0.5" />}
+                  {!isLast && <div className="w-0.5 h-6 bg-[#E7DFCD] my-0.5" />}
                 </div>
                 <div className="pb-4 flex-1">
-                  <p className="text-xs font-black text-[#16181D]">{h.status.replace(/_/g, ' ')}</p>
-                  <p className="text-[10px] text-[#6B7280] mt-0.5">{h.notes}</p>
+                  <p className="text-xs font-black text-[#0F1B15]">{h.status.replace(/_/g, ' ')}</p>
+                  <p className="text-[10px] text-[#5C6A62] mt-0.5">{h.notes}</p>
                   <p className="text-[10px] text-gray-400 mt-0.5">{fmt.time(h.createdAt)}</p>
                 </div>
               </div>
@@ -346,7 +346,7 @@ export function PickupDetail({ pickupId, onBack }) {
 
       {/* ── Fixed Bottom Action Bar ───────────────────────────────────────── */}
       {!isDone && (
-        <div className="fixed bottom-0 left-0 right-0 px-4 py-3.5 bg-[#F0EDE6]/95 backdrop-blur-md border-t border-[#E6E1D6] z-30">
+        <div className="fixed bottom-0 left-0 right-0 px-4 py-3.5 bg-[#F6F2E9]/95 backdrop-blur-md border-t border-[#E7DFCD] z-30">
           <div className="max-w-3xl mx-auto flex gap-3">
             {isPending && (
               <Button

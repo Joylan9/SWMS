@@ -5,6 +5,7 @@ import { createApp } from '../../server';
 import { db, dbManager } from '../../server/db';
 import { hydrateFromPostgres, persistRelationalState } from '../../server/postgres-persistence';
 import jwt from 'jsonwebtoken';
+import { customerAuthHeader } from '../helpers';
 
 const TEST_DB_URL = process.env.DATABASE_URL || 'postgresql://postgres:root@localhost:5432/swms_test?schema=public';
 const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'admin-dev-secret-change-in-prod';
@@ -46,7 +47,7 @@ describe('GROUP 1: Data Integrity & Sync', () => {
     // 2. Customer app creates an address
     const custRes = await request(app)
       .post('/api/customer/addresses')
-      .set('x-user-id', customer.id)
+      .set('Authorization', customerAuthHeader(customer.id))
       .send({
         label: 'New Beach House',
         line1: 'Panambur Beach Road',
@@ -73,7 +74,7 @@ describe('GROUP 1: Data Integrity & Sync', () => {
     // 1. Customer schedules a pickup
     const custRes = await request(app)
       .post('/api/pickups')
-      .set('x-user-id', customer.id)
+      .set('Authorization', customerAuthHeader(customer.id))
       .send({
         addressId: 'addr_home',
         scheduledDate: '2026-10-15',
@@ -121,7 +122,7 @@ describe('GROUP 1: Data Integrity & Sync', () => {
     // Customer creates complaint
     await request(app)
       .post('/api/complaints')
-      .set('x-user-id', customer.id)
+      .set('Authorization', customerAuthHeader(customer.id))
       .send({
         category: 'App Feedback',
         description: 'Great app, seamless experience!',
@@ -190,6 +191,7 @@ describe('GROUP 1: Data Integrity & Sync', () => {
       notifications: [],
       complaints: [],
       otpRecords: [],
+      consentRecords: [],
     });
 
     // First boot: reset and persist to Postgres
@@ -229,7 +231,7 @@ describe('GROUP 1: Data Integrity & Sync', () => {
         .send({ status: 'ARRIVED', notes: 'Collector arrived on site' }),
       request(app)
         .post('/api/pickups')
-        .set('x-user-id', customer.id)
+        .set('Authorization', customerAuthHeader(customer.id))
         .send({
           addressId: 'addr_home',
           scheduledDate: '2026-10-20',

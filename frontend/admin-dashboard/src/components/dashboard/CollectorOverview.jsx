@@ -20,7 +20,7 @@ function Bar({ value, delay }) {
         initial={{ width: 0 }}
         animate={{ width: `${value}%` }}
         transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay }}
-        style={{ height: '100%', borderRadius: 100, background: 'linear-gradient(90deg, #16A34A, #4ADE80)' }}
+        style={{ height: '100%', borderRadius: 100, background: 'linear-gradient(90deg, #0E7C57, #4ADE80)' }}
       />
     </div>
   );
@@ -57,7 +57,7 @@ export default function CollectorOverview({ onManage }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.42, duration: 0.45 }}
       style={{
-        background: '#fff', border: '1px solid #E5E7EB',
+        background: '#fff', border: '1px solid #E7DFCD',
         borderRadius: 16, padding: '20px 22px',
         display: 'flex', flexDirection: 'column',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -68,30 +68,30 @@ export default function CollectorOverview({ onManage }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <div style={{
-              width: 26, height: 26, borderRadius: 8, background: '#F0FDF4',
+              width: 26, height: 26, borderRadius: 8, background: '#E4F1EA',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0E7C57" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
               </svg>
             </div>
-            <h2 style={{ fontSize: 14, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em', margin: 0 }}>
+            <h2 style={{ fontSize: 14, fontWeight: 700, color: '#0F1B15', letterSpacing: '-0.02em', margin: 0 }}>
               Collector Overview
             </h2>
           </div>
-          <p style={{ fontSize: 12, color: '#9CA3AF', margin: 0 }}>
-            <span style={{ color: '#22C55E', fontWeight: 700 }}>{onlineCount}</span> of {collectors.length} online now
+          <p style={{ fontSize: 12, color: '#6B756E', margin: 0 }}>
+            <span style={{ color: '#0E7C57', fontWeight: 700 }}>{onlineCount}</span> of {collectors.length} online now
           </p>
         </div>
         {onManage ? (
           <button
             onClick={onManage}
-            style={{ fontSize: 12, fontWeight: 600, color: '#16A34A', background: 'none', border: 'none', cursor: 'pointer' }}
+            style={{ fontSize: 12, fontWeight: 600, color: '#0E7C57', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             Manage →
           </button>
         ) : (
-          <span style={{ fontSize: 12, fontWeight: 600, color: '#16A34A' }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#0E7C57' }}>
             Live
           </span>
         )}
@@ -100,11 +100,11 @@ export default function CollectorOverview({ onManage }) {
       {/* List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
         {loading && collectors.length === 0 ? (
-          <div style={{ padding: 20, textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>
+          <div style={{ padding: 20, textAlign: 'center', color: '#6B756E', fontSize: 13 }}>
             Loading collectors...
           </div>
         ) : collectors.length === 0 ? (
-          <div style={{ padding: 20, textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>
+          <div style={{ padding: 20, textAlign: 'center', color: '#6B756E', fontSize: 13 }}>
             No collectors registered
           </div>
         ) : (
@@ -127,24 +127,24 @@ export default function CollectorOverview({ onManage }) {
                   background: '#F9FAFB', cursor: 'pointer',
                   transition: 'background 0.15s',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#F0FDF4'; }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#E4F1EA'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = '#F9FAFB'; }}
               >
                 {/* Avatar + status dot */}
                 <div style={{ position: 'relative', flexShrink: 0 }}>
                   <div style={{
                     width: 38, height: 38, borderRadius: 11,
-                    background: isOnline ? 'linear-gradient(135deg, #BBF7D0, #86EFAC)' : '#E5E7EB',
+                    background: isOnline ? 'linear-gradient(135deg, #BBF7D0, #86EFAC)' : '#E7DFCD',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 12, fontWeight: 800,
-                    color: isOnline ? '#15803D' : '#9CA3AF',
+                    color: isOnline ? '#095C41' : '#6B756E',
                   }}>
                     {initials}
                   </div>
                   <div style={{
                     position: 'absolute', bottom: -1, right: -1,
                     width: 10, height: 10, borderRadius: '50%',
-                    background: isOnline ? '#22C55E' : '#D1D5DB',
+                    background: isOnline ? '#0E7C57' : '#D1D5DB',
                     border: '2px solid #F9FAFB',
                   }} />
                 </div>
@@ -152,16 +152,16 @@ export default function CollectorOverview({ onManage }) {
                 {/* Info */}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
-                    <p style={{ fontSize: 13, fontWeight: 700, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-0.01em', margin: 0 }}>
+                    <p style={{ fontSize: 13, fontWeight: 700, color: '#0F1B15', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-0.01em', margin: 0 }}>
                       {c.name}
                     </p>
                     <RatingStars rating={rating} />
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: 11, color: '#9CA3AF' }}>
+                    <span style={{ fontSize: 11, color: '#6B756E' }}>
                       {subtitle}
                     </span>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: '#15803D' }}>{ratePercent}%</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#095C41' }}>{ratePercent}%</span>
                   </div>
                   <Bar value={ratePercent} delay={0.1 + i * 0.05} />
                 </div>

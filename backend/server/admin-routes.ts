@@ -20,11 +20,17 @@ export const adminRouter = express.Router();
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const JWT_SECRET = process.env.ADMIN_TOKEN_SECRET || process.env.ADMIN_JWT_SECRET || 'admin-dev-secret-change-in-prod';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const JWT_SECRET =
+  process.env.ADMIN_TOKEN_SECRET || process.env.ADMIN_JWT_SECRET || (IS_PRODUCTION ? '' : 'admin-dev-secret-change-in-prod');
+if (!JWT_SECRET) throw new Error('ADMIN_TOKEN_SECRET must be set when NODE_ENV=production');
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@swms.local';
 const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || '';
 // Plaintext fallback only used when ADMIN_PASSWORD_HASH is not set (dev mode)
-const ADMIN_PASSWORD_PLAIN = process.env.ADMIN_PASSWORD || 'admin123';
+const ADMIN_PASSWORD_PLAIN = process.env.ADMIN_PASSWORD || (IS_PRODUCTION ? '' : 'admin123');
+if (IS_PRODUCTION && !ADMIN_PASSWORD_HASH && !ADMIN_PASSWORD_PLAIN) {
+  throw new Error('Set ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD) when NODE_ENV=production');
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -216,7 +222,28 @@ adminRouter.get('/stats', (_req: Request, res: Response) => {
     .filter((p) => p.status === 'SUCCESS')
     .reduce((s, p) => s + p.amountMinor, 0);
 
+  // Bags collected per waste type, from every non-cancelled pickup.
+  const bags: Record<string, number> = {};
+  for (const p of db.pickups) {
+    if (p.status === 'CANCELLED') continue;
+    for (const item of p.pricingSnapshot?.items ?? []) {
+      bags[item.wasteTypeName] = (bags[item.wasteTypeName] || 0) + item.numberOfBags;
+    }
+  }
+  const wasteDistribution = Object.entries(bags)
+    .map(([name, value]) => ({ name, value }))
+    .sort((x, y) => y.value - x.value);
+
+  // Latest status changes across all pickups, newest first. Names are left out on purpose.
+  const recentActivity = db.pickups
+    .flatMap((p) => p.history.map((h) => ({ id: h.id, pickupId: p.id, status: h.status, notes: h.notes ?? '', createdAt: h.createdAt })))
+    .sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1))
+    .slice(0, 8);
+
   return res.json({
+    wasteDistribution,
+    recentActivity,
+    completedPickups: pickupsByStatus['COMPLETED'] || 0,
     totalUsers,
     pickupsByStatus,
     totalPickups: db.pickups.length,
@@ -335,7 +362,7 @@ adminRouter.get('/stream', (req: Request, res: Response) => {
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders?.();
 
-  const unregister = realtimeBus.registerClient('__admin__', res);
+  const unregister = realtimeBus.registerClient('__admin__', res, 'admin');
   req.on('close', () => unregister());
 });
 

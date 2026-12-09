@@ -22,7 +22,7 @@ export const OfflineBanner: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="bg-[#1A1B20] text-amber-300 px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 sticky top-0 z-50 shadow-md">
+    <div className="bg-[#0A1510] text-amber-300 px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 sticky top-0 z-50 shadow-md">
       <WifiOff className="w-4 h-4 text-amber-400" />
       <span>You are currently offline. Pickups will sync once internet connection is restored.</span>
     </div>

@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  HelpCircle,
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Plus,
-  Send,
-  MessageSquare,
-  Sparkles,
-  ChevronRight
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronRight, Clock, HelpCircle, MessageSquare, Plus, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
@@ -17,6 +7,7 @@ import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { Complaint, Pickup } from '../lib/types';
 import { api } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { useToast } from '../components/ui/Toast';
 
 const CATEGORIES = [
@@ -68,7 +59,7 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
         pickupId: pickupId || undefined,
       });
 
-      success('Support Ticket Raised! 🎫', 'Our grievance desk will reply within 24 hours.');
+      success('Support Ticket Raised!', 'Our grievance desk will reply within 24 hours.');
       setShowCreateModal(false);
       setDescription('');
       loadComplaints();
@@ -86,7 +77,7 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
         'RESOLVED',
         'Officer verified collector GPS log and credited 20 bonus Eco Points for the delay. Pickup route re-scheduled.'
       );
-      success('Ticket Status Updated! ✓', 'Simulated municipal admin officer response.');
+      success('Ticket Status Updated!', 'Simulated municipal admin officer response.');
       loadComplaints();
     } catch (err: any) {
       error('Error advancing status', err.message);
@@ -98,10 +89,10 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#16181D] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#0F1B15] tracking-tight">
             Support & Complaints
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#5C6A62] mt-0.5">
             Doorstep grievance redressal portal under Swachh Bharat Citizen Charter.
           </p>
         </div>
@@ -116,11 +107,11 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
       <div className="space-y-4">
         {complaints.length === 0 ? (
           <Card className="p-10 text-center flex flex-col items-center justify-center">
-            <div className="w-16 h-16 rounded-3xl bg-[#E8F5D8] flex items-center justify-center text-3xl mb-3">
-              🛡️
+            <div className="w-16 h-16 rounded-3xl bg-[#E4F1EA] flex items-center justify-center text-3xl mb-3">
+              <ShieldCheck className="h-8 w-8" aria-hidden />
             </div>
-            <h3 className="text-base font-black text-[#16181D]">No support tickets registered</h3>
-            <p className="text-xs text-[#6B7280] max-w-xs mt-1 mb-4">
+            <h3 className="text-base font-black text-[#0F1B15]">No support tickets registered</h3>
+            <p className="text-xs text-[#5C6A62] max-w-xs mt-1 mb-4">
               All your pickups and transactions are running smoothly with zero unresolved issues.
             </p>
             <Button onClick={() => setShowCreateModal(true)} variant="secondary" size="md">
@@ -129,17 +120,17 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
           </Card>
         ) : (
           complaints.map((c) => (
-            <Card key={c.id} className="p-6 border-2 border-[#E6E1D6] space-y-4">
+            <Card key={c.id} className="p-6 border-2 border-[#E7DFCD] space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-mono font-bold text-[#6B7280]">
+                    <span className="text-xs font-mono font-bold text-[#5C6A62]">
                       #{c.id.slice(-8).toUpperCase()}
                     </span>
                     <span className="text-gray-300">•</span>
-                    <span className="text-xs font-bold text-[#3E8E41]">{c.category}</span>
+                    <span className="text-xs font-bold text-[#0E7C57]">{c.category}</span>
                   </div>
-                  <h3 className="text-base font-black text-[#16181D] leading-snug">
+                  <h3 className="text-base font-black text-[#0F1B15] leading-snug">
                     {c.description}
                   </h3>
                 </div>
@@ -159,15 +150,15 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
 
               {/* Admin Resolution / Timeline Box */}
               {c.resolution ? (
-                <div className="bg-[#E8F5D8] p-4 rounded-2xl border border-[#8BC83F]/40 space-y-1">
-                  <div className="flex items-center gap-1.5 text-xs font-black text-[#2E7031]">
+                <div className="bg-[#E4F1EA] p-4 rounded-2xl border border-[#D8B25C]/40 space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-black text-[#095C41]">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Officer Resolution</span>
                   </div>
-                  <p className="text-xs text-[#16181D] leading-relaxed">{c.resolution}</p>
+                  <p className="text-xs text-[#0F1B15] leading-relaxed">{c.resolution}</p>
                 </div>
               ) : (
-                <div className="bg-gray-50 p-3.5 rounded-2xl flex items-center justify-between text-xs text-[#6B7280]">
+                <div className="bg-gray-50 p-3.5 rounded-2xl flex items-center justify-between text-xs text-[#5C6A62]">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-amber-500" />
                     <span>Under review by Mangaluru Grievance Officer</span>
@@ -177,7 +168,7 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
                   <button
                     type="button"
                     onClick={() => handleSimulateAdminResolution(c.id)}
-                    className="text-xs font-bold text-[#3E8E41] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#0E7C57] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Simulate Officer Response</span>
@@ -204,13 +195,13 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
         >
           <form onSubmit={handleCreateComplaint} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Issue Category *
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-white border border-[#E6E1D6] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -221,25 +212,25 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Related Pickup (Optional)
               </label>
               <select
                 value={pickupId}
                 onChange={(e) => setPickupId(e.target.value)}
-                className="w-full bg-white border border-[#E6E1D6] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none"
               >
                 <option value="">None / General Inquiry</option>
                 {pickups.map((p) => (
                   <option key={p.id} value={p.id}>
-                    #{p.id.slice(-6).toUpperCase()} ({p.scheduledDate} • {p.status})
+                    #{p.id.slice(-6).toUpperCase()} ({formatDate(p.scheduledDate)} • {p.status})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#16181D] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Description of the Issue *
               </label>
               <textarea
@@ -247,7 +238,7 @@ export const ComplaintsPage: React.FC<{ initialPickupId?: string }> = ({ initial
                 onChange={(e) => setDescription(e.target.value)}
                 rows={4}
                 placeholder="Describe what occurred (e.g. collector arrived 2 hours late, bags weighed inaccurately, etc.)..."
-                className="w-full bg-white border border-[#E6E1D6] rounded-2xl p-3.5 text-xs focus:ring-2 focus:ring-[#3E8E41] outline-none leading-relaxed"
+                className="w-full bg-white border border-[#E7DFCD] rounded-2xl p-3.5 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none leading-relaxed"
                 required
               />
             </div>

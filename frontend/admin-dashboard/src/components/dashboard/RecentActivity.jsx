@@ -1,5 +1,27 @@
 import { motion } from 'framer-motion';
-import { recentActivity } from '../../data/mockData';
+
+const LABELS = {
+  REQUESTED: ['Pickup requested', 'CalendarPlus', '#0E7C57'],
+  ASSIGNED: ['Collector assigned', 'UserCheck', '#0E7C57'],
+  ACCEPTED: ['Collector accepted', 'UserCheck', '#0E7C57'],
+  EN_ROUTE: ['Collector on the way', 'Truck', '#B58B2E'],
+  ARRIVED: ['Collector arrived', 'Truck', '#B58B2E'],
+  COLLECTING: ['Collecting waste', 'Truck', '#B58B2E'],
+  COLLECTED: ['Waste collected', 'CheckCircle2', '#0E7C57'],
+  VERIFIED: ['PIN verified', 'CheckCircle2', '#0E7C57'],
+  COMPLETED: ['Pickup completed', 'CheckCircle2', '#0E7C57'],
+  CANCELLED: ['Pickup cancelled', 'AlertCircle', '#B91C1C'],
+  MISSED: ['Pickup missed', 'AlertCircle', '#B91C1C'],
+};
+
+function ago(iso) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.round(mins / 60);
+  if (h < 24) return `${h} h ago`;
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
 
 const ICON_SVG = {
   CheckCircle2: (
@@ -44,14 +66,18 @@ const ICON_SVG = {
   ),
 };
 
-export default function RecentActivity() {
+export default function RecentActivity({ events = [] }) {
+  const recentActivity = events.map((e) => {
+    const [title, icon, color] = LABELS[e.status] || [e.status, 'AlertCircle', '#5C6A62'];
+    return { id: e.id, title, icon, color, desc: `Booking ${String(e.pickupId).slice(-6).toUpperCase()}${e.notes ? ` · ${e.notes}` : ''}`, time: ago(e.createdAt) };
+  });
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.35, duration: 0.45 }}
       style={{
-        background: '#fff', border: '1px solid #E5E7EB',
+        background: '#fff', border: '1px solid #E7DFCD',
         borderRadius: 16, padding: '20px 22px',
         display: 'flex', flexDirection: 'column',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
@@ -62,22 +88,19 @@ export default function RecentActivity() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <div style={{
-              width: 26, height: 26, borderRadius: 8, background: '#F0FDF4',
+              width: 26, height: 26, borderRadius: 8, background: '#E4F1EA',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0E7C57" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
               </svg>
             </div>
-            <h2 style={{ fontSize: 14, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em', margin: 0 }}>
+            <h2 style={{ fontSize: 14, fontWeight: 700, color: '#0F1B15', letterSpacing: '-0.02em', margin: 0 }}>
               Recent Activity
             </h2>
           </div>
-          <p style={{ fontSize: 12, color: '#9CA3AF', margin: 0 }}>System events & operations log</p>
+          <p style={{ fontSize: 12, color: '#6B756E', margin: 0 }}>Latest pickup status changes</p>
         </div>
-        <button style={{ fontSize: 12, fontWeight: 600, color: '#16A34A', background: 'none', border: 'none', cursor: 'pointer' }}>
-          View all →
-        </button>
       </div>
 
       {/* Timeline */}
@@ -86,9 +109,10 @@ export default function RecentActivity() {
         <div style={{
           position: 'absolute', left: 14, top: 15, bottom: 0,
           width: 1.5,
-          background: 'linear-gradient(to bottom, #E5E7EB, transparent)',
+          background: 'linear-gradient(to bottom, #E7DFCD, transparent)',
         }} />
 
+        {recentActivity.length === 0 && <p style={{ fontSize: 13, color: '#5C6A62' }}>Nothing has happened yet.</p>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {recentActivity.map((event, i) => (
             <motion.div
@@ -116,14 +140,14 @@ export default function RecentActivity() {
               {/* Content */}
               <div style={{ flex: 1, minWidth: 0, paddingTop: 5 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <p style={{ fontSize: 13, fontWeight: 600, color: '#111827', margin: 0 }}>
+                  <p style={{ fontSize: 13, fontWeight: 600, color: '#0F1B15', margin: 0 }}>
                     {event.title}
                   </p>
-                  <span style={{ fontSize: 10, color: '#9CA3AF', flexShrink: 0, fontWeight: 500 }}>
+                  <span style={{ fontSize: 10, color: '#6B756E', flexShrink: 0, fontWeight: 500 }}>
                     {event.time}
                   </span>
                 </div>
-                <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 3, lineHeight: 1.4 }}>
+                <p style={{ fontSize: 11, color: '#6B756E', marginTop: 3, lineHeight: 1.4 }}>
                   {event.desc}
                 </p>
               </div>

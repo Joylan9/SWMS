@@ -66,6 +66,9 @@ model User {
   role                 Role             @default(CUSTOMER)
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
+  // Set when the user exercised the DPDP right to erasure; personal data is removed, the row stays for referential integrity.
+  erasedAt             DateTime?
+  consents             ConsentRecord[]
   customerProfile      CustomerProfile?
   addresses            Address[]
   pickups              Pickup[]
@@ -355,6 +358,20 @@ model ComplaintAttachment {
   complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
   url         String
   createdAt   DateTime  @default(now())
+}
+
+// Append-only DPDP consent log. The current state of a purpose is its newest row.
+model ConsentRecord {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose       String
+  granted       Boolean
+  noticeVersion String
+  source        String
+  createdAt     DateTime @default(now())
+
+  @@index([userId, purpose])
 }
 
 model OtpRecord {

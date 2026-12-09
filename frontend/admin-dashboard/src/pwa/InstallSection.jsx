@@ -39,7 +39,7 @@ function InstallSection() {
         {BENEFITS.map(({ icon: Icon, title, text }) => <div key={title} className="rounded-2xl bg-[#E8F5D8]/60 p-4">
             <Icon className="h-5 w-5 text-[#2E7031]" />
             <p className="mt-2 text-sm font-black text-[#16181D]">{title}</p>
-            <p className="text-xs text-[#6B7280]">{text}</p>
+            <p className="text-xs text-[#5C6A62]">{text}</p>
           </div>)}
       </div>
 
@@ -50,7 +50,7 @@ function InstallSection() {
     role="tab"
     aria-selected={tab === id}
     onClick={() => setTab(id)}
-    className={"flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-bold transition cursor-pointer " + (tab === id ? "bg-white text-[#16181D] shadow-sm" : "text-[#6B7280] hover:text-[#16181D]")}
+    className={"flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-bold transition cursor-pointer " + (tab === id ? "bg-white text-[#16181D] shadow-sm" : "text-[#5C6A62] hover:text-[#16181D]")}
   >
               <Icon className="h-4 w-4" />
               {guideFor(id, browser).label}
@@ -74,14 +74,14 @@ function InstallSection() {
     className="inline-flex items-center gap-2 rounded-2xl bg-[#3E8E41] px-5 py-3 text-sm font-black text-white hover:bg-[#2E7031]"
   >
                 <Download className="h-4 w-4" /> Download APK
-              </a> : <p className="rounded-2xl bg-[#F0EDE6] p-3 text-sm text-[#6B7280]">
+              </a> : <p className="rounded-2xl bg-[#F0EDE6] p-3 text-sm text-[#5C6A62]">
                 The APK download link will appear here once it is published.
               </p> : nativeHere ? <button
     onClick={() => install()}
     className="inline-flex items-center gap-2 rounded-2xl bg-[#3E8E41] px-5 py-3 text-sm font-black text-white hover:bg-[#2E7031] active:scale-[.98] transition cursor-pointer"
   >
               <Download className="h-4 w-4" /> Install app
-            </button> : installed ? null : <p className="text-xs text-[#6B7280]">
+            </button> : installed ? null : <p className="text-xs text-[#5C6A62]">
               {tab === guideIdForPlatform(platform) ? "Your browser does not offer one-tap install here. Use the steps above." : "Open this page on that device to install it there."}
             </p>}
         </div>

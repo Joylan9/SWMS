@@ -29,7 +29,8 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Badge, StatusBadge } from '../components/ui/Badge';
 import { LeafletMap, LeafletMapHandle } from '../components/shared/LeafletMap';
-import { api } from '../lib/api';
+import { api, streamUrl } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { Pickup, Collector } from '../lib/types';
 import { useToast } from '../components/ui/Toast';
 import {
@@ -108,9 +109,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
     loadTrackingData();
 
     // Listen to live SSE coordinates & status events
-    const eventSource = new EventSource(
-      `/api/notifications/stream?userId=${pickup?.customerId || 'usr_demo_customer'}`
-    );
+    const eventSource = new EventSource(streamUrl());
 
     eventSource.addEventListener('collector_location_updated', (e) => {
       // If client-side smooth road simulation is currently running, let client drive
@@ -337,7 +336,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
       leafletMapRef.current?.updateCollectorAndRemainingRoute(coords, initialHeading, densified);
 
       success(
-        'Collector Starting Point Set 🚚',
+        'Collector Starting Point Set',
         `Shortest road route calculated: ${distKm} km • ETA ${etaMin} min. Click "Drive Simulator Now" to test.`
       );
     } catch (err: any) {
@@ -492,7 +491,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
     setPickup((prev) => (prev ? { ...prev, status: 'EN_ROUTE' } : prev));
 
     success(
-      'Drive Simulator Started 🚚',
+      'Drive Simulator Started',
       'Vehicle is navigating the selected shortest road route.'
     );
 
@@ -550,7 +549,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
           }
           toast({
             type: 'success',
-            title: 'Collector Arrived! 📍',
+            title: 'Collector Arrived!',
             message: 'Vehicle reached customer doorstep. Doorstep PIN ready.',
           });
         } catch (err: any) {
@@ -577,7 +576,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
     try {
       const res = await api.verifyDoorstepOtp(pickupId, pinToSubmit);
       if (res.success) {
-        success('Collection Verified & Completed! 🎉', 'Doorstep PIN confirmed. +Eco Points credited!');
+        success('Collection Verified & Completed!', 'Doorstep PIN confirmed. +Eco Points credited!');
         setPickup(res.pickup);
         if (onPickupUpdated) onPickupUpdated();
       }
@@ -592,8 +591,8 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
   if (loading || !pickup) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center">
-        <div className="w-12 h-12 rounded-full border-4 border-[#3E8E41] border-t-transparent animate-spin mb-4" />
-        <p className="text-sm font-bold text-[#6B7280]">Connecting to live vehicle tracking GPS...</p>
+        <div className="w-12 h-12 rounded-full border-4 border-[#0E7C57] border-t-transparent animate-spin mb-4" />
+        <p className="text-sm font-bold text-[#5C6A62]">Connecting to live vehicle tracking GPS...</p>
       </div>
     );
   }
@@ -636,7 +635,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-2 text-xs font-black text-[#16181D] hover:text-[#3E8E41] transition-colors cursor-pointer"
+          className="flex items-center gap-2 text-xs font-black text-[#0F1B15] hover:text-[#0E7C57] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Pickups</span>
@@ -644,7 +643,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
         <div className="flex items-center gap-2">
           <StatusBadge status={pickup.status} />
-          <span className="text-xs font-mono font-bold text-[#6B7280]">
+          <span className="text-xs font-mono font-bold text-[#5C6A62]">
             #{pickup.id.toUpperCase()}
           </span>
         </div>
@@ -654,22 +653,22 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT PANE: Large Leaflet Map & Simulator Controls */}
         <div className="lg:col-span-7 space-y-4">
-          <Card className="p-2 sm:p-3 relative overflow-hidden bg-white border border-[#E6E1D6]">
+          <Card className="p-2 sm:p-3 relative overflow-hidden bg-white border border-[#E7DFCD]">
             {/* Live Telemetry Floating Pill */}
-            <div className="absolute top-5 left-5 z-20 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-[#E6E1D6] flex items-center gap-3">
+            <div className="absolute top-5 left-5 z-20 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-lg border border-[#E7DFCD] flex items-center gap-3">
               <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3E8E41] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#3E8E41]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0E7C57] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#0E7C57]"></span>
               </span>
               <div>
-                <span className="text-xs font-black text-[#16181D] block">
+                <span className="text-xs font-black text-[#0F1B15] block">
                   {pickup.status === 'ARRIVED'
-                    ? 'Collector Arrived at Doorstep 📍'
+                    ? 'Collector Arrived at Doorstep'
                     : pickup.status === 'COMPLETED'
-                    ? 'Pickup Verified & Completed 🎉'
+                    ? 'Pickup Verified & Completed'
                     : 'OpenStreetMap Road-Level Tracking'}
                 </span>
-                <span className="text-[11px] text-[#6B7280] block">
+                <span className="text-[11px] text-[#5C6A62] block">
                   {isCalculatingRoute
                     ? 'Calculating road route...'
                     : pickup.status === 'EN_ROUTE'
@@ -683,9 +682,9 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
             {/* Map Selection Banner when active */}
             {isPickingCollectorOnMap && (
-              <div className="absolute top-20 left-5 right-5 z-20 bg-[#16181D]/90 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between border border-[#8BC83F]/50 animate-in fade-in duration-150">
+              <div className="absolute top-20 left-5 right-5 z-20 bg-[#0F1B15]/90 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between border border-[#D8B25C]/50 animate-in fade-in duration-150">
                 <div className="flex items-center gap-2.5 text-xs">
-                  <Crosshair className="w-4 h-4 text-[#8BC83F] animate-spin" />
+                  <Crosshair className="w-4 h-4 text-[#D8B25C] animate-spin" />
                   <span className="font-bold">
                     Map Selection Active: Click anywhere on the map to set collector starting point.
                   </span>
@@ -724,38 +723,38 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
           {/* ================================================================= */}
           {/* Driving route and progress */}
           {/* ================================================================= */}
-          <div className="bg-white border border-[#E6E1D6] p-4 sm:p-5 rounded-3xl space-y-3 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#E6E1D6]">
+          <div className="bg-white border border-[#E7DFCD] p-4 sm:p-5 rounded-3xl space-y-3 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#E7DFCD]">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#3E8E41] animate-pulse shrink-0" />
-                <span className="text-xs font-black uppercase tracking-wider text-[#16181D]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0E7C57] animate-pulse shrink-0" />
+                <span className="text-xs font-black uppercase tracking-wider text-[#0F1B15]">
                   Shortest Driving Route Engine
                 </span>
-                <span className="text-[10px] bg-[#E8F5D8] text-[#2E7031] font-black px-2 py-0.5 rounded-full">
+                <span className="text-[10px] bg-[#E4F1EA] text-[#095C41] font-black px-2 py-0.5 rounded-full">
                   OSRM + OpenStreetMap
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-[#6B7280]">
-                Preference: <span className="text-[#2E7031] font-black">Shortest Road Distance</span>
+              <span className="text-[11px] font-bold text-[#5C6A62]">
+                Preference: <span className="text-[#095C41] font-black">Shortest Road Distance</span>
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-[#E6E1D6]">
-                <span className="text-[10px] uppercase font-bold text-[#6B7280] block mb-0.5">
+              <div className="bg-[#FBF8F1] p-3 rounded-2xl border border-[#E7DFCD]">
+                <span className="text-[10px] uppercase font-bold text-[#5C6A62] block mb-0.5">
                   Road Distance
                 </span>
-                <span className="text-sm font-black text-[#16181D]">
+                <span className="text-sm font-black text-[#0F1B15]">
                   {distanceKm} km
                 </span>
                 <span className="text-[10px] text-gray-500 block">Actual driving geometry</span>
               </div>
 
-              <div className="bg-[#FAF8F5] p-3 rounded-2xl border border-[#E6E1D6]">
-                <span className="text-[10px] uppercase font-bold text-[#6B7280] block mb-0.5">
+              <div className="bg-[#FBF8F1] p-3 rounded-2xl border border-[#E7DFCD]">
+                <span className="text-[10px] uppercase font-bold text-[#5C6A62] block mb-0.5">
                   Driving ETA
                 </span>
-                <span className="text-sm font-black text-[#16181D]">
+                <span className="text-sm font-black text-[#0F1B15]">
                   {etaMinutes} min
                 </span>
                 <span className="text-[10px] text-gray-500 block">City road conditions</span>
@@ -765,9 +764,9 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
             {/* Route calculation details */}
             {routeDetails && (
-              <div className="bg-[#F0EDE6]/50 p-3 rounded-2xl text-[11px] space-y-1.5 border border-[#E6E1D6]">
-                <div className="flex items-start gap-1.5 text-[#16181D]">
-                  <span className="font-black text-[#2E7031] shrink-0">Route selection:</span>
+              <div className="bg-[#F6F2E9]/50 p-3 rounded-2xl text-[11px] space-y-1.5 border border-[#E7DFCD]">
+                <div className="flex items-start gap-1.5 text-[#0F1B15]">
+                  <span className="font-black text-[#095C41] shrink-0">Route selection:</span>
                   <span className="text-gray-700">{routeDetails.selectionReason}</span>
                 </div>
                 <div className="flex items-start gap-1.5 text-gray-500 text-[10px]">
@@ -777,7 +776,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
                 {/* Candidate alternatives comparison if multiple were returned by OSRM */}
                 {routeDetails.evaluatedAlternatives && routeDetails.evaluatedAlternatives.length > 1 && (
-                  <div className="pt-2 border-t border-[#E6E1D6] space-y-1">
+                  <div className="pt-2 border-t border-[#E7DFCD] space-y-1">
                     <span className="text-[10px] font-black uppercase text-gray-600 block">
                       Evaluated Driving Alternatives:
                     </span>
@@ -787,8 +786,8 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                           key={alt.index}
                           className={`p-2 rounded-xl text-xs flex items-center justify-between border ${
                             alt.isSelected
-                              ? 'bg-[#E8F5D8] border-[#8BC83F] font-bold text-[#2E7031]'
-                              : 'bg-white border-[#E6E1D6] text-gray-600'
+                              ? 'bg-[#E4F1EA] border-[#D8B25C] font-bold text-[#095C41]'
+                              : 'bg-white border-[#E7DFCD] text-gray-600'
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -818,15 +817,15 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
           {/* DEVELOPMENT-ONLY: MANUAL COLLECTOR LOCATION CONTROLLER PANEL */}
           {/* ================================================================= */}
           {isDev && (
-            <div className="bg-[#FAF8F5] border-2 border-[#8BC83F] p-4 sm:p-5 rounded-3xl space-y-4 shadow-sm">
+            <div className="bg-[#FBF8F1] border-2 border-[#D8B25C] p-4 sm:p-5 rounded-3xl space-y-4 shadow-sm">
               {/* Header Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#E6E1D6]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#E7DFCD]">
                 <div className="flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#2E7031]" />
-                  <span className="text-xs font-black uppercase tracking-wider text-[#2E7031]">
+                  <Sliders className="w-4 h-4 text-[#095C41]" />
+                  <span className="text-xs font-black uppercase tracking-wider text-[#095C41]">
                     Dev Collector Location Controller
                   </span>
-                  <span className="text-[10px] bg-[#E8F5D8] text-[#2E7031] font-black px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] bg-[#E4F1EA] text-[#095C41] font-black px-2 py-0.5 rounded-full">
                     DEV ONLY
                   </span>
                 </div>
@@ -836,7 +835,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                     type="button"
                     onClick={handleResetToDefault}
                     disabled={simulating || isCalculatingRoute}
-                    className="text-xs text-[#6B7280] hover:text-[#16181D] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    className="text-xs text-[#5C6A62] hover:text-[#0F1B15] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Default</span>
@@ -871,23 +870,23 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
               {/* Current Starting Coordinates & Destination Summary */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 {/* Collector Starting Point */}
-                <div className="bg-white p-3 rounded-2xl border border-[#E6E1D6] space-y-1">
+                <div className="bg-white p-3 rounded-2xl border border-[#E7DFCD] space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-[#2E7031] tracking-wider flex items-center gap-1">
-                      <Truck className="w-3.5 h-3.5 text-[#3E8E41]" />
+                    <span className="text-[10px] font-black uppercase text-[#095C41] tracking-wider flex items-center gap-1">
+                      <Truck className="w-3.5 h-3.5 text-[#0E7C57]" />
                       <span>Simulated Starting Position</span>
                     </span>
                     <span className="font-mono text-[10px] text-gray-500 font-bold">
                       {effectiveCollectorLat.toFixed(5)}, {effectiveCollectorLng.toFixed(5)}
                     </span>
                   </div>
-                  <p className="font-bold text-[#16181D] truncate">{simulatedStartAddress}</p>
+                  <p className="font-bold text-[#0F1B15] truncate">{simulatedStartAddress}</p>
                 </div>
 
                 {/* Customer Destination (Preserved) */}
-                <div className="bg-white p-3 rounded-2xl border border-[#E6E1D6] space-y-1">
+                <div className="bg-white p-3 rounded-2xl border border-[#E7DFCD] space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase text-[#6B7280] tracking-wider flex items-center gap-1">
+                    <span className="text-[10px] font-black uppercase text-[#5C6A62] tracking-wider flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-red-500" />
                       <span>Customer Destination (Protected)</span>
                     </span>
@@ -895,7 +894,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                       {customerLat.toFixed(5)}, {customerLng.toFixed(5)}
                     </span>
                   </div>
-                  <p className="font-bold text-[#16181D] truncate">
+                  <p className="font-bold text-[#0F1B15] truncate">
                     {pickup.addressSnapshot.formatted || 'Customer Doorstep'}
                   </p>
                 </div>
@@ -925,7 +924,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
               {/* Tabs to choose starting point */}
               <div className="space-y-3">
-                <div className="grid grid-cols-4 gap-1.5 p-1 bg-[#F0EDE6] rounded-2xl text-xs font-bold">
+                <div className="grid grid-cols-4 gap-1.5 p-1 bg-[#F6F2E9] rounded-2xl text-xs font-bold">
                   <button
                     type="button"
                     onClick={() => {
@@ -934,8 +933,8 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                     }}
                     className={`py-2 rounded-xl transition-all cursor-pointer ${
                       activeStartTab === 'search'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     Search Area
@@ -948,8 +947,8 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                     }}
                     className={`py-2 rounded-xl transition-all cursor-pointer ${
                       activeStartTab === 'map'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     Click on Map
@@ -962,8 +961,8 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                     }}
                     className={`py-2 rounded-xl transition-all cursor-pointer ${
                       activeStartTab === 'manual'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     Lat / Lng
@@ -976,8 +975,8 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                     }}
                     className={`py-2 rounded-xl transition-all cursor-pointer ${
                       activeStartTab === 'gps'
-                        ? 'bg-white text-[#2E7031] shadow-xs'
-                        : 'text-[#6B7280] hover:text-[#16181D]'
+                        ? 'bg-white text-[#095C41] shadow-xs'
+                        : 'text-[#5C6A62] hover:text-[#0F1B15]'
                     }`}
                   >
                     Device GPS
@@ -993,19 +992,19 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                         value={startSearchQuery}
                         onChange={(e) => handleSearchStartLocation(e.target.value)}
                         placeholder="Search starting location (e.g. Mallikatte, Kottara, Bejai, Hampankatta)..."
-                        className="w-full bg-white border border-[#E6E1D6] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#16181D] focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                        className="w-full bg-white border border-[#E7DFCD] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#0F1B15] focus:ring-2 focus:ring-[#0E7C57] outline-none"
                       />
                       <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
                     </div>
 
                     {isSearchingStart && (
-                      <p className="text-[11px] text-[#3E8E41] font-bold animate-pulse">
+                      <p className="text-[11px] text-[#0E7C57] font-bold">
                         Searching Mangaluru locations...
                       </p>
                     )}
 
                     {startSearchResults.length > 0 && (
-                      <div className="space-y-1.5 max-h-40 overflow-y-auto bg-white p-2 rounded-2xl border border-[#E6E1D6]">
+                      <div className="space-y-1.5 max-h-40 overflow-y-auto bg-white p-2 rounded-2xl border border-[#E7DFCD]">
                         {startSearchResults.map((item) => (
                           <div
                             key={item.placeId}
@@ -1015,17 +1014,17 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                                 item.name
                               )
                             }
-                            className="p-2 rounded-xl hover:bg-[#E8F5D8] cursor-pointer transition-colors text-xs flex items-center justify-between"
+                            className="p-2 rounded-xl hover:bg-[#E4F1EA] cursor-pointer transition-colors text-xs flex items-center justify-between"
                           >
                             <div>
-                              <span className="font-bold text-[#16181D] block">{item.name}</span>
-                              <span className="text-[11px] text-[#6B7280] line-clamp-1">
+                              <span className="font-bold text-[#0F1B15] block">{item.name}</span>
+                              <span className="text-[11px] text-[#5C6A62] line-clamp-1">
                                 {item.formatted}
                               </span>
                             </div>
                             <button
                               type="button"
-                              className="px-2.5 py-1 rounded-lg bg-[#3E8E41] text-white text-[10px] font-black shrink-0"
+                              className="px-2.5 py-1 rounded-lg bg-[#0E7C57] text-white text-[10px] font-black shrink-0"
                             >
                               Set Start
                             </button>
@@ -1038,9 +1037,9 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
                 {/* TAB 2: Click on Map */}
                 {activeStartTab === 'map' && (
-                  <div className="p-3.5 bg-white rounded-2xl border border-[#E6E1D6] flex items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2 text-[#16181D]">
-                      <Crosshair className="w-4 h-4 text-[#3E8E41] animate-spin" />
+                  <div className="p-3.5 bg-white rounded-2xl border border-[#E7DFCD] flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-2 text-[#0F1B15]">
+                      <Crosshair className="w-4 h-4 text-[#0E7C57] animate-spin" />
                       <span>
                         {isPickingCollectorOnMap
                           ? 'Click anywhere on the map above to drop the collector starting pin.'
@@ -1063,7 +1062,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                   <div className="space-y-2.5">
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[10px] font-bold uppercase text-[#6B7280] mb-1">
+                        <label className="block text-[10px] font-bold uppercase text-[#5C6A62] mb-1">
                           Latitude (-90 to 90)
                         </label>
                         <input
@@ -1072,11 +1071,11 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                           value={manualLatInput}
                           onChange={(e) => setManualLatInput(e.target.value)}
                           placeholder="e.g. 12.8792"
-                          className="w-full bg-white border border-[#E6E1D6] rounded-2xl px-3 py-2 text-xs font-mono text-[#16181D] focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                          className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-3 py-2 text-xs font-mono text-[#0F1B15] focus:ring-2 focus:ring-[#0E7C57] outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold uppercase text-[#6B7280] mb-1">
+                        <label className="block text-[10px] font-bold uppercase text-[#5C6A62] mb-1">
                           Longitude (-180 to 180)
                         </label>
                         <input
@@ -1085,7 +1084,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                           value={manualLngInput}
                           onChange={(e) => setManualLngInput(e.target.value)}
                           placeholder="e.g. 74.8451"
-                          className="w-full bg-white border border-[#E6E1D6] rounded-2xl px-3 py-2 text-xs font-mono text-[#16181D] focus:ring-2 focus:ring-[#3E8E41] outline-none"
+                          className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-3 py-2 text-xs font-mono text-[#0F1B15] focus:ring-2 focus:ring-[#0E7C57] outline-none"
                         />
                       </div>
                     </div>
@@ -1113,10 +1112,10 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
                 {/* TAB 4: Use Current Device GPS */}
                 {activeStartTab === 'gps' && (
-                  <div className="p-3.5 bg-white rounded-2xl border border-[#E6E1D6] flex items-center justify-between gap-3 text-xs">
+                  <div className="p-3.5 bg-white rounded-2xl border border-[#E7DFCD] flex items-center justify-between gap-3 text-xs">
                     <div>
-                      <span className="font-bold text-[#16181D] block">Browser Device GPS</span>
-                      <span className="text-[11px] text-[#6B7280]">
+                      <span className="font-bold text-[#0F1B15] block">Browser Device GPS</span>
+                      <span className="text-[11px] text-[#5C6A62]">
                         Use current real device location as simulated collector origin
                       </span>
                     </div>
@@ -1140,9 +1139,9 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
         <div className="lg:col-span-5 space-y-4">
           {/* DOORSTEP OTP CARD */}
           {['ARRIVED', 'COLLECTING', 'COLLECTED', 'EN_ROUTE'].includes(pickup.status) && (
-            <div className="bg-gradient-to-br from-[#1A1B20] to-[#262830] text-white p-6 rounded-3xl shadow-xl border border-white/10 relative overflow-hidden">
+            <div className="bg-[#0A1510] text-white p-6 rounded-3xl shadow-xl border border-white/10 relative overflow-hidden">
               <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#8BC83F]">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#D8B25C]">
                   <KeyRound className="w-4 h-4" />
                   <span>Doorstep Verification PIN</span>
                 </div>
@@ -1160,7 +1159,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                 {(doorstepOtp || '').split('').map((digit, idx) => (
                   <span
                     key={idx}
-                    className="w-12 h-14 rounded-xl bg-white text-[#16181D] font-mono font-black text-3xl flex items-center justify-center shadow-md"
+                    className="w-12 h-14 rounded-xl bg-white text-[#0F1B15] font-mono font-black text-3xl flex items-center justify-center shadow-md"
                   >
                     {digit}
                   </span>
@@ -1174,10 +1173,10 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                   type="button"
                   onClick={handleCollectorVerifyPin}
                   disabled={verifyingOtp || !doorstepOtp}
-                  className="w-full py-3 px-4 rounded-xl bg-[#8BC83F] hover:bg-[#7db935] text-[#16181D] text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-md active:scale-[0.99]"
+                  className="w-full py-3 px-4 rounded-xl bg-[#D8B25C] hover:bg-[#C79F48] text-[#0F1B15] text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-md active:scale-[0.99]"
                 >
                   {verifyingOtp ? (
-                    <div className="w-4 h-4 border-2 border-[#16181D] border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-[#0F1B15] border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <CheckCircle2 className="w-4 h-4" />
                   )}
@@ -1194,11 +1193,11 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
           {/* ================================================================= */}
           {/* LIVE ORDER SUMMARY CARD (Preserved & prominent) */}
           {/* ================================================================= */}
-          <div className="bg-[#16181D] text-white p-5 sm:p-6 rounded-3xl shadow-xl border border-white/10 space-y-4">
+          <div className="bg-[#0F1B15] text-white p-5 sm:p-6 rounded-3xl shadow-xl border border-white/10 space-y-4">
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2 text-xs font-black tracking-wider text-[#8BC83F] uppercase">
-                <Sparkles className="w-4 h-4 text-[#8BC83F]" />
+              <div className="flex items-center gap-2 text-xs font-black tracking-wider text-[#D8B25C] uppercase">
+                <Sparkles className="w-4 h-4 text-[#D8B25C]" />
                 <span>LIVE ORDER SUMMARY</span>
               </div>
               <span className="text-[10px] bg-white/10 px-2.5 py-0.5 rounded-full text-gray-300 font-mono font-bold">
@@ -1246,7 +1245,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
 
             {/* ESTIMATED GREEN IMPACT */}
             <div className="bg-[#202229] border border-white/10 rounded-2xl p-3.5 space-y-2 shadow-sm">
-              <div className="text-[10px] font-black uppercase tracking-wider text-[#8BC83F]">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#D8B25C]">
                 ESTIMATED GREEN IMPACT
               </div>
               <div className="flex items-center justify-between text-xs">
@@ -1255,16 +1254,16 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-gray-300">CO₂ Avoided:</span>
-                <span className="font-black text-[#8BC83F]">{totalCo2AvoidedKg} kg</span>
+                <span className="font-black text-[#D8B25C]">{totalCo2AvoidedKg} kg</span>
               </div>
             </div>
 
             {/* Pickup Scheduled Slot & Address Snapshot */}
             <div className="bg-white/5 border border-white/10 rounded-2xl p-3 text-xs space-y-1.5">
               <div className="flex items-center gap-1.5 text-gray-300 font-semibold">
-                <Clock className="w-3.5 h-3.5 text-[#8BC83F] shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-[#D8B25C] shrink-0" />
                 <span>
-                  {pickup.scheduledDate} • {pickup.scheduledSlot}
+                  {formatDate(pickup.scheduledDate)} • {pickup.scheduledSlot}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 text-gray-400">
@@ -1281,7 +1280,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                 <span className="text-[10px] uppercase font-extrabold tracking-wider text-gray-400 block">
                   ORDER TARIFF
                 </span>
-                <span className="text-2xl font-black text-[#8BC83F]">
+                <span className="text-2xl font-black text-[#D8B25C]">
                   ₹{(pickup.totalAmountMinor / 100).toFixed(2)}
                 </span>
               </div>
@@ -1293,12 +1292,12 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                 <span
                   className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
                     pickup.paymentStatus === 'SUCCESS'
-                      ? 'bg-[#E8F5D8] text-[#2E7031]'
+                      ? 'bg-[#E4F1EA] text-[#095C41]'
                       : 'bg-amber-100 text-amber-800'
                   }`}
                 >
                   {pickup.paymentStatus === 'SUCCESS'
-                    ? 'PAID ONLINE ✓'
+                    ? 'PAID ONLINE'
                     : pickup.paymentMode === 'PAY_NOW'
                       ? 'PAY ONLINE'
                       : 'PAY AT DOORSTEP'}
@@ -1308,8 +1307,8 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
           </div>
 
           {/* Collector Details Card */}
-          <Card className="p-5 border border-[#E6E1D6]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] block mb-3">
+          <Card className="p-5 border border-[#E7DFCD]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6A62] block mb-3">
               Assigned Collector Partner
             </span>
             <div className="flex items-center justify-between gap-3 mb-4">
@@ -1320,21 +1319,21 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200'
                   }
                   alt={collector?.name || 'Collector'}
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#8BC83F]"
+                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#D8B25C]"
                 />
                 <div>
-                  <h4 className="text-base font-black text-[#16181D]">
+                  <h4 className="text-base font-black text-[#0F1B15]">
                     {collector?.name || 'Rajesh Shetty'}
                   </h4>
-                  <p className="text-xs font-semibold text-[#6B7280]">
+                  <p className="text-xs font-semibold text-[#5C6A62]">
                     {collector?.vehicleType || 'Electric Auto (E-Rickshaw)'}
                   </p>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs font-mono font-bold bg-gray-100 px-2 py-0.5 rounded-md text-[#16181D]">
+                    <span className="text-xs font-mono font-bold bg-gray-100 px-2 py-0.5 rounded-md text-[#0F1B15]">
                       {collector?.vehicleNumber || 'KA-19-EA-4102'}
                     </span>
                     <span className="text-xs font-bold text-amber-600">
-                      ★ {collector?.rating || 4.9}
+                      {collector?.rating ? `★ ${collector.rating}` : ''}
                     </span>
                   </div>
                 </div>
@@ -1344,7 +1343,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
               <div className="flex flex-col gap-2">
                 <a
                   href={`tel:${collector?.phone || '+919845012345'}`}
-                  className="w-10 h-10 rounded-full bg-[#E8F5D8] text-[#3E8E41] hover:bg-[#3E8E41] hover:text-white flex items-center justify-center shadow-xs transition-colors"
+                  className="w-10 h-10 rounded-full bg-[#E4F1EA] text-[#0E7C57] hover:bg-[#0E7C57] hover:text-white flex items-center justify-center shadow-xs transition-colors"
                   title="Call Collector"
                 >
                   <Phone className="w-4 h-4" />
@@ -1358,7 +1357,7 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                       message: 'SMS and chat channel opened with Rajesh Shetty.',
                     })
                   }
-                  className="w-10 h-10 rounded-full bg-gray-100 text-[#16181D] hover:bg-gray-200 flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-gray-100 text-[#0F1B15] hover:bg-gray-200 flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                   title="Message Collector"
                 >
                   <MessageSquare className="w-4 h-4" />
@@ -1367,18 +1366,18 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
             </div>
 
             {/* Live Telemetry Freshness */}
-            <div className="bg-[#F0EDE6] p-3 rounded-2xl text-xs flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[#16181D]">
-                <Radio className="w-3.5 h-3.5 text-[#3E8E41] animate-pulse" />
+            <div className="bg-[#F6F2E9] p-3 rounded-2xl text-xs flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[#0F1B15]">
+                <Radio className="w-3.5 h-3.5 text-[#0E7C57]" />
                 <span className="font-bold">Live GPS Telemetry</span>
               </div>
-              <span className="text-[#6B7280] font-medium">Signal Fresh (1s ago)</span>
+              <span className="text-[#5C6A62] font-medium">Signal Fresh (1s ago)</span>
             </div>
           </Card>
 
           {/* Pickup Progress Timeline Milestones */}
-          <Card className="p-5 border border-[#E6E1D6]">
-            <h4 className="text-xs font-black uppercase tracking-wider text-[#6B7280] mb-4">
+          <Card className="p-5 border border-[#E7DFCD]">
+            <h4 className="text-xs font-black uppercase tracking-wider text-[#5C6A62] mb-4">
               Pickup Milestones
             </h4>
             <div className="space-y-3">
@@ -1391,22 +1390,22 @@ export const LiveTrackingPage: React.FC<LiveTrackingPageProps> = ({
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${
                         isDone
-                          ? 'bg-[#3E8E41] text-white shadow-xs'
-                          : 'bg-gray-100 text-[#6B7280] border border-gray-200'
-                      } ${isCurrent ? 'ring-2 ring-[#8BC83F] ring-offset-2' : ''}`}
+                          ? 'bg-[#0E7C57] text-white shadow-xs'
+                          : 'bg-gray-100 text-[#5C6A62] border border-gray-200'
+                      } ${isCurrent ? 'ring-2 ring-[#D8B25C] ring-offset-2' : ''}`}
                     >
-                      {isDone ? '✓' : idx + 1}
+                      {isDone ? '' : idx + 1}
                     </div>
                     <div className="flex-1 flex items-center justify-between">
                       <span
                         className={`text-xs font-bold ${
-                          isDone ? 'text-[#16181D]' : 'text-gray-400'
-                        } ${isCurrent ? 'text-[#3E8E41] font-black' : ''}`}
+                          isDone ? 'text-[#0F1B15]' : 'text-gray-400'
+                        } ${isCurrent ? 'text-[#0E7C57] font-black' : ''}`}
                       >
                         {m.label}
                       </span>
                       {isCurrent && (
-                        <span className="text-[10px] font-black uppercase tracking-wider bg-[#E8F5D8] text-[#2E7031] px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-black uppercase tracking-wider bg-[#E4F1EA] text-[#095C41] px-2 py-0.5 rounded-full">
                           In Progress
                         </span>
                       )}
