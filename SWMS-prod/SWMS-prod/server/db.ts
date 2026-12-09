@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import { PrismaClient } from '@prisma/client';
@@ -164,7 +165,7 @@ class DatabaseManager {
 
   public persist(): void {
     if (prisma) {
-      this.writeQueue = this.writeQueue.catch(() => {}).then(() => persistRelationalState(prisma, this.inMemory));
+      this.writeQueue = this.writeQueue.catch(() => {}).then(() => persistRelationalState(prisma, this.inMemory)).catch((err) => { console.error('⚠️ Postgres persist error (non-fatal):', err.message || err); });
       return;
     }
     const tempPath = `${DB_FILE}.tmp`;

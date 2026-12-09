@@ -230,6 +230,103 @@ adminRouter.get('/stats', (_req: Request, res: Response) => {
   });
 });
 
+// ─── Step 3b: Analytics ─────────────────────────────────────────────────────────
+
+adminRouter.get('/analytics/pickups', (req: Request, res: Response) => {
+  const period = ((req.query.period as string) || '7 Days').toLowerCase();
+  const allPickups = [...db.pickups];
+  const now = new Date();
+
+  const isCompleted = (status: string) => ['COMPLETED', 'VERIFIED', 'COLLECTED'].includes(status);
+  const isMissed = (status: string) => ['MISSED', 'CANCELLED'].includes(status);
+
+  let data: Array<{ month: string; scheduled: number; completed: number; missed: number }> = [];
+
+  if (period.includes('today')) {
+    const todayStr = now.toISOString().slice(0, 10);
+    const todayPickups = allPickups.filter((p) => (p.scheduledDate || '').startsWith(todayStr) || (p.createdAt || '').startsWith(todayStr));
+
+    const slotDefs = [
+      { label: '08:00', startH: 8, endH: 10 },
+      { label: '10:00', startH: 10, endH: 12 },
+      { label: '12:00', startH: 12, endH: 14 },
+      { label: '14:00', startH: 14, endH: 16 },
+      { label: '16:00', startH: 16, endH: 18 },
+      { label: '18:00', startH: 18, endH: 20 },
+      { label: '20:00', startH: 20, endH: 24 },
+    ];
+
+    data = slotDefs.map((slot) => {
+      const matched = todayPickups.filter((p) => {
+        const d = new Date(p.createdAt || p.updatedAt);
+        const h = d.getHours();
+        return h >= slot.startH && h < slot.endH;
+      });
+      return {
+        month: slot.label,
+        scheduled: matched.length,
+        completed: matched.filter((p) => isCompleted(p.status)).length,
+        missed: matched.filter((p) => isMissed(p.status)).length,
+      };
+    });
+  } else if (period.includes('30')) {
+    const blocks = 6;
+    for (let i = blocks - 1; i >= 0; i--) {
+      const endDaysAgo = i * 5;
+      const startDaysAgo = (i + 1) * 5;
+      const startDate = new Date(now.getTime() - startDaysAgo * 86400000);
+      const endDate = new Date(now.getTime() - endDaysAgo * 86400000);
+      const startStr = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const endStr = endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      const blockPickups = allPickups.filter((p) => {
+        const d = new Date(p.scheduledDate || p.createdAt);
+        return d >= startDate && d <= endDate;
+      });
+
+      data.push({
+        month: `${startStr}-${endStr}`,
+        scheduled: blockPickups.length,
+        completed: blockPickups.filter((p) => isCompleted(p.status)).length,
+        missed: blockPickups.filter((p) => isMissed(p.status)).length,
+      });
+    }
+  } else {
+    // 7 Days
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 86400000);
+      const dateStr = d.toISOString().slice(0, 10);
+      const dayName = d.toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' });
+
+      const dayPickups = allPickups.filter((p) => (p.scheduledDate || p.createdAt || '').startsWith(dateStr));
+
+      data.push({
+        month: dayName,
+        scheduled: dayPickups.length,
+        completed: dayPickups.filter((p) => isCompleted(p.status)).length,
+        missed: dayPickups.filter((p) => isMissed(p.status)).length,
+      });
+    }
+  }
+
+  const periodScheduled = data.reduce((s, d) => s + d.scheduled, 0);
+  const periodCompleted = data.reduce((s, d) => s + d.completed, 0);
+  const totalAllScheduled = allPickups.length;
+  const totalAllCompleted = allPickups.filter((p) => isCompleted(p.status)).length;
+
+  const completionRate = periodScheduled > 0
+    ? Math.round((periodCompleted / periodScheduled) * 100)
+    : (totalAllScheduled > 0 ? Math.round((totalAllCompleted / totalAllScheduled) * 100) : 100);
+
+  return res.json({
+    period,
+    data,
+    totalScheduled: periodScheduled,
+    totalCompleted: periodCompleted,
+    completionRate,
+  });
+});
+
 // ─── SSE Stream ───────────────────────────────────────────────────────────────
 
 adminRouter.get('/stream', (req: Request, res: Response) => {

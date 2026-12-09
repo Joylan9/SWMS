@@ -56,6 +56,11 @@ export const adminApi = {
 
   getStats: () => apiFetch('/stats'),
 
+  getPickupAnalytics: (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return apiFetch(`/analytics/pickups${query ? `?${query}` : ''}`);
+  },
+
   getUsers: (params = {}) => {
     const query = new URLSearchParams(params).toString();
     return apiFetch(`/users${query ? `?${query}` : ''}`);

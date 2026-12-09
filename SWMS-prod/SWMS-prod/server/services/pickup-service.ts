@@ -248,6 +248,10 @@ export function advancePickupStatus(
       pickupId,
       pin: otp.rawCode,
     });
+    realtimeBus.broadcast('doorstep_pin_generated', {
+      pickupId,
+      pin: otp.rawCode,
+    });
     realtimeBus.emitToUser(pickup.customerId, 'notification', {
       id: `notif_pin_${Date.now()}`,
       userId: pickup.customerId,
@@ -269,6 +273,11 @@ export function advancePickupStatus(
 
   // Emit status change event to real-time bus
   realtimeBus.emitToUser(pickup.customerId, 'pickup_status_changed', {
+    pickupId,
+    status: newStatus,
+    notes,
+  });
+  realtimeBus.broadcast('pickup_status_changed', {
     pickupId,
     status: newStatus,
     notes,

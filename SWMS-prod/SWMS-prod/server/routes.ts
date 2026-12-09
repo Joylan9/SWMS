@@ -345,6 +345,38 @@ apiRouter.get('/pickups/:id/tracking', (req: Request, res: Response) => {
   });
 });
 
+apiRouter.get('/collector/pickups', (_req: Request, res: Response) => {
+  const pickups = db.pickups.map((p) => {
+    const customer = db.customerProfiles.find((cp) => cp.userId === p.customerId);
+    const collector = db.collectors.find((c) => c.id === p.collectorId);
+    return {
+      ...p,
+      customerName: customer?.name || 'Customer',
+      customerPhone: db.users.find((u) => u.id === p.customerId)?.phone || '',
+      collectorName: collector?.name,
+    };
+  });
+  return res.json(pickups);
+});
+
+apiRouter.get('/collector/pickups/:id', (req: Request, res: Response) => {
+  const pickup = db.pickups.find((p) => p.id === req.params.id);
+  if (!pickup) return res.status(404).json({ error: 'Pickup not found' });
+  const customer = db.customerProfiles.find((cp) => cp.userId === pickup.customerId);
+  const collector = db.collectors.find((c) => c.id === pickup.collectorId);
+  const doorstepOtp = db.doorstepOtps.find((o) => o.pickupId === pickup.id);
+
+  return res.json({
+    pickup: {
+      ...pickup,
+      customerName: customer?.name || 'Customer',
+      customerPhone: db.users.find((u) => u.id === pickup.customerId)?.phone || '',
+    },
+    collector,
+    doorstepOtp: doorstepOtp ? { rawCode: doorstepOtp.rawCodeForDev, expiresAt: doorstepOtp.expiresAt } : null,
+  });
+});
+
 apiRouter.post('/collector/simulate', async (req: Request, res: Response) => {
   const { pickupId } = req.body;
   if (!pickupId) return res.status(400).json({ error: 'pickupId is required' });

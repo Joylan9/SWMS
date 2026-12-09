@@ -1,23 +1,18 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  LayoutDashboard, Truck, MapPin, Users, UserCircle, Store,
-  ShoppingBag, Star, CreditCard, BarChart3, Bell, Settings,
+  LayoutDashboard, Truck, Users, UserCircle, Store,
+  ShoppingBag, Star, CreditCard, Settings,
   ChevronLeft, ChevronRight, Leaf, LogOut
 } from 'lucide-react';
 
 const navItems = [
   { id: 'dashboard',        label: 'Dashboard',        icon: LayoutDashboard },
   { id: 'pickup-requests',  label: 'Pickup Requests',  icon: Truck },
-  { id: 'live-tracking',    label: 'Live Tracking',    icon: MapPin },
   { id: 'collectors',       label: 'Collectors',       icon: Users },
   { id: 'users',            label: 'Users',            icon: UserCircle },
   { id: 'vendors',          label: 'Vendors',          icon: Store },
   { id: 'marketplace',      label: 'Marketplace',      icon: ShoppingBag },
   { id: 'rewards',          label: 'Rewards',          icon: Star },
-  { id: 'payments',         label: 'Payments',         icon: CreditCard },
-  { id: 'reports',          label: 'Reports',          icon: BarChart3 },
-  { id: 'notifications',    label: 'Notifications',    icon: Bell },
-  { id: 'settings',         label: 'Settings',         icon: Settings },
 ];
 
 export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveNav, onLogout }) {

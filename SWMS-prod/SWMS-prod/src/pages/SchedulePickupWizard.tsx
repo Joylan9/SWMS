@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   CreditCard,
   Banknote,
-  Sparkles,
   Info,
   Navigation,
   Search,
@@ -458,26 +457,9 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
           </button>
         </div>
 
-        {/* Modal 2-Pane Content: Wizard Step on Left + LIVE ORDER SUMMARY on Right */}
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden">
           {/* LEFT: Wizard Steps */}
           <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
-            {/* Mobile-only Quick Order Summary Pill */}
-            <div className="md:hidden flex items-center justify-between p-3 rounded-2xl bg-[#16181D] text-white text-xs">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#8BC83F]" />
-                <span className="font-black text-[#8BC83F] uppercase tracking-wider text-[11px]">
-                  LIVE ORDER SUMMARY
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-gray-300 text-[11px] font-semibold">
-                  {selectedItems.length} categories
-                </span>
-                <span className="font-black text-white text-sm">₹{totalRupees}</span>
-              </div>
-            </div>
-
             {/* Step 1: Categories */}
             {step === 1 && (
               <div className="space-y-4 animate-in fade-in duration-150">
@@ -1069,96 +1051,6 @@ export const SchedulePickupWizard: React.FC<SchedulePickupWizardProps> = ({
             )}
           </div>
 
-          {/* RIGHT SIDEBAR: LIVE ORDER SUMMARY (Exact design from screenshot) */}
-          <div className="w-full md:w-80 lg:w-96 bg-[#16181D] text-white p-6 border-t md:border-t-0 md:border-l border-white/10 shrink-0 flex flex-col justify-between overflow-y-auto">
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="flex items-center gap-2 text-xs font-black tracking-wider text-[#8BC83F] uppercase">
-                <Sparkles className="w-4 h-4 text-[#8BC83F]" />
-                <span>LIVE ORDER SUMMARY</span>
-              </div>
-
-              {/* Items List */}
-              <div className="space-y-4 max-h-[38vh] overflow-y-auto pr-1">
-                {quote?.items && quote.items.length > 0 ? (
-                  quote.items.map((item, idx) => (
-                    <div key={idx} className="pb-3 border-b border-white/10 space-y-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-bold text-white leading-snug">
-                          {item.wasteTypeName}
-                        </span>
-                        <span className="text-sm font-black text-white shrink-0">
-                          ₹{(item.lineTotalMinor / 100).toFixed(2)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-gray-400">
-                        {item.numberOfBags}x {item.bagSize} bag
-                      </p>
-                    </div>
-                  ))
-                ) : (
-                  selectedItems.map((item, idx) => (
-                    <div key={idx} className="pb-3 border-b border-white/10 space-y-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-bold text-white leading-snug">
-                          {item.wasteTypeName}
-                        </span>
-                        <span className="text-sm font-black text-white shrink-0">
-                          ₹{(BAG_SIZE_HINTS[item.bagSize].approxKg * 3.5 * item.numberOfBags).toFixed(2)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-gray-400">
-                        {item.numberOfBags}x {item.bagSize} bag
-                      </p>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* ESTIMATED GREEN IMPACT Card */}
-              <div className="bg-[#202229] border border-white/10 rounded-2xl p-4 space-y-2.5 shadow-sm">
-                <div className="text-[11px] font-black uppercase tracking-wider text-[#8BC83F]">
-                  ESTIMATED GREEN IMPACT
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-300">Est. Recyclables:</span>
-                  <span className="font-bold text-white">
-                    {quote?.totalEstimatedKg ||
-                      selectedItems.reduce(
-                        (acc, i) => acc + BAG_SIZE_HINTS[i.bagSize].approxKg * i.numberOfBags,
-                        0
-                      )}{' '}
-                    kg
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-300">CO₂ Avoided:</span>
-                  <span className="font-black text-[#8BC83F]">
-                    {quote?.totalEstimatedCo2Kg ||
-                      (
-                        selectedItems.reduce(
-                          (acc, i) =>
-                            acc + BAG_SIZE_HINTS[i.bagSize].approxKg * i.numberOfBags * 1.6,
-                          0
-                        )
-                      ).toFixed(1)}{' '}
-                    kg
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom: ESTIMATED QUOTE */}
-            <div className="pt-6 border-t border-white/10 space-y-1 mt-6 lg:mt-0">
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs uppercase font-extrabold tracking-wider text-gray-400">
-                  ESTIMATED QUOTE
-                </span>
-                <span className="text-3xl font-black text-[#8BC83F]">₹{totalRupees}</span>
-              </div>
-              <p className="text-[11px] text-gray-400">Based on active municipal tariff rules</p>
-            </div>
-          </div>
         </div>
 
         {/* Wizard Footer Nav with rounded pills */}

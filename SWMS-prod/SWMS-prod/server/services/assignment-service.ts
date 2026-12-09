@@ -42,6 +42,11 @@ export async function simulateCollectorDrive(pickupId: string): Promise<{ succes
     status: 'EN_ROUTE',
     notes: `${collector.name} has started driving towards your location.`,
   });
+  realtimeBus.broadcast('pickup_status_changed', {
+    pickupId,
+    status: 'EN_ROUTE',
+    notes: `${collector.name} has started driving towards your location.`,
+  });
 
   // Attempt to fetch real road waypoints from OSRM
   let roadWaypoints: [number, number][] = [];
@@ -100,6 +105,16 @@ export async function simulateCollectorDrive(pickupId: string): Promise<{ succes
     const etaMinutes = Math.max(0, Math.round(remainingDistanceKm * 3.5));
 
     realtimeBus.emitToUser(pickup.customerId, 'collector_location_updated', {
+      pickupId,
+      collectorId: collector.id,
+      collectorName: collector.name,
+      lat: activePoint[0],
+      lng: activePoint[1],
+      distanceKm: remainingDistanceKm,
+      etaMinutes,
+      status: fraction >= 1 ? 'ARRIVED' : 'EN_ROUTE',
+    });
+    realtimeBus.broadcast('collector_location_updated', {
       pickupId,
       collectorId: collector.id,
       collectorName: collector.name,

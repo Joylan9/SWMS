@@ -6,6 +6,18 @@ import { REWARD_CATALOG } from './reward-catalog';
 const date = (value: string | Date) => value instanceof Date ? value : new Date(value);
 const iso = (value: Date) => value.toISOString();
 
+function ensureUniqueIds<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  return items.map((item) => {
+    let id = item.id;
+    while (seen.has(id)) {
+      id = `${id}_${Math.random().toString(36).substring(2, 6)}`;
+    }
+    seen.add(id);
+    return { ...item, id };
+  });
+}
+
 export async function hydrateFromPostgres(prisma: PrismaClient): Promise<DatabaseSchema> {
   const rows = await Promise.all([
     prisma.user.findMany(), prisma.customerProfile.findMany(), prisma.address.findMany(),
@@ -77,11 +89,15 @@ export async function persistRelationalState(prisma: PrismaClient, data: Databas
     await t.achievement.createMany({ data: data.achievements });
     await t.exchangeHub.createMany({ data: data.exchangeHubs });
     await t.pickup.createMany({ data: data.pickups.map((x) => ({ id: x.id, customerId: x.customerId, collectorId: x.collectorId ?? null, status: x.status, scheduledDate: date(x.scheduledDate), scheduledSlot: x.scheduledSlot, totalAmountMinor: x.totalAmountMinor, paymentStatus: x.paymentStatus, paymentMode: x.paymentMode, pricingSnapshot: x.pricingSnapshot, addressId: x.addressId, addressSnapshot: x.addressSnapshot, notes: x.notes ?? null, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) })) });
-    await t.pickupItem.createMany({ data: data.pickups.flatMap((p) => p.items).map((x) => ({ id: x.id, pickupId: x.pickupId, wasteTypeId: x.wasteTypeId, bagSize: x.bagSize, numberOfBags: x.numberOfBags, unitPriceMinor: x.unitPriceMinor, lineTotalMinor: x.lineTotalMinor })) });
-    await t.pickupStatusHistory.createMany({ data: data.pickups.flatMap((p) => p.history).map((x) => ({ id: x.id, pickupId: x.pickupId, status: x.status, notes: x.notes ?? null, createdAt: date(x.createdAt) })) });
-    await t.doorstepOtp.createMany({ data: data.doorstepOtps.map((x) => ({ id: x.id, pickupId: x.pickupId, codeHash: x.codeHash, rawCodeForDev: x.rawCodeForDev ?? null, expiresAt: date(x.expiresAt), attempts: x.attempts, createdAt: date(x.createdAt) })) });
-    await t.payment.createMany({ data: data.payments.map((x) => ({ id: x.id, pickupId: x.pickupId, userId: x.userId, amountMinor: x.amountMinor, currency: x.currency, status: x.status, provider: x.provider, providerOrderId: x.providerOrderId ?? null, providerPaymentId: x.providerPaymentId ?? null, signature: x.signature ?? null, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) })) });
-    await t.rewardLedger.createMany({ data: data.rewardLedgers.map((x) => ({ id: x.id, userId: x.userId, points: x.points, type: x.type, description: x.description, createdAt: date(x.createdAt) })) });
+    // Deduplicate item IDs — Date.now()-based IDs can collide across pickups created in the same millisecond
+    const itemRows = ensureUniqueIds(data.pickups.flatMap((p) => p.items).map((x) => ({ id: x.id, pickupId: x.pickupId, wasteTypeId: x.wasteTypeId, bagSize: x.bagSize, numberOfBags: x.numberOfBags, unitPriceMinor: x.unitPriceMinor, lineTotalMinor: x.lineTotalMinor })));
+    await t.pickupItem.createMany({ data: itemRows });
+    // Deduplicate history IDs — Date.now()-based IDs can collide across pickups created in the same millisecond
+    const historyRows = ensureUniqueIds(data.pickups.flatMap((p) => p.history).map((x) => ({ id: x.id, pickupId: x.pickupId, status: x.status, notes: x.notes ?? null, createdAt: date(x.createdAt) })));
+    await t.pickupStatusHistory.createMany({ data: historyRows });
+    await t.doorstepOtp.createMany({ data: ensureUniqueIds(data.doorstepOtps.map((x) => ({ id: x.id, pickupId: x.pickupId, codeHash: x.codeHash, rawCodeForDev: x.rawCodeForDev ?? null, expiresAt: date(x.expiresAt), attempts: x.attempts, createdAt: date(x.createdAt) }))) });
+    await t.payment.createMany({ data: ensureUniqueIds(data.payments.map((x) => ({ id: x.id, pickupId: x.pickupId, userId: x.userId, amountMinor: x.amountMinor, currency: x.currency, status: x.status, provider: x.provider, providerOrderId: x.providerOrderId ?? null, providerPaymentId: x.providerPaymentId ?? null, signature: x.signature ?? null, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) }))) });
+    await t.rewardLedger.createMany({ data: ensureUniqueIds(data.rewardLedgers.map((x) => ({ id: x.id, userId: x.userId, points: x.points, type: x.type, description: x.description, createdAt: date(x.createdAt) }))) });
     // Persist admin-managed catalog (db.rewardCatalogItems is the runtime truth)
     const catalog = new Map(data.rewardCatalogItems.map((x) => [x.id, x]));
     for (const redemption of data.rewardRedemptions) {
@@ -90,12 +106,25 @@ export async function persistRelationalState(prisma: PrismaClient, data: Databas
       }
     }
     await t.rewardCatalogItem.createMany({ data: [...catalog.values()].map((x) => ({ id: x.id, title: x.title, description: x.description, points: x.points, icon: x.icon, partner: x.partner, active: x.active })) });
-    await t.rewardRedemption.createMany({ data: data.rewardRedemptions.map((x) => ({ id: x.id, userId: x.userId, rewardId: x.rewardId, voucherCode: x.voucherCode, points: x.points, createdAt: date(x.createdAt) })) });
-    await t.customerAchievement.createMany({ data: data.customerAchievements.map((x) => ({ ...x, unlockedAt: x.unlockedAt ? date(x.unlockedAt) : null, createdAt: date(x.createdAt) })) });
-    await t.exchangeListing.createMany({ data: data.exchangeListings.map((x) => ({ id: x.id, sellerId: x.sellerId, sellerName: x.sellerName, sellerAvatarColor: x.sellerAvatarColor, title: x.title, description: x.description, material: x.material, quantityKg: x.quantityKg, priceMinor: x.priceMinor, imageUrl: x.imageUrl ?? null, status: x.status, lat: x.lat, lng: x.lng, city: x.city, distanceKm: x.distanceKm ?? null, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) })) });
-    await t.notification.createMany({ data: data.notifications.map((x) => ({ id: x.id, userId: x.userId, title: x.title, body: x.body, type: x.type, read: x.read, link: x.link ?? null, createdAt: date(x.createdAt) })) });
-    await t.complaint.createMany({ data: data.complaints.map((x) => ({ id: x.id, customerId: x.customerId, pickupId: x.pickupId ?? null, category: x.category, description: x.description, status: x.status, resolution: x.resolution ?? null, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) })) });
-    for (const c of data.complaints) if (c.attachments.length) await t.complaintAttachment.createMany({ data: c.attachments.map((url) => ({ complaintId: c.id, url })) });
-    await t.otpRecord.createMany({ data: data.otpRecords.map((x) => ({ ...x, expiresAt: date(x.expiresAt), resendCooldownUntil: date(x.resendCooldownUntil), lockedUntil: x.lockedUntil ? date(x.lockedUntil) : null })) });
+    await t.rewardRedemption.createMany({ data: ensureUniqueIds(data.rewardRedemptions.map((x) => ({ id: x.id, userId: x.userId, rewardId: x.rewardId, voucherCode: x.voucherCode, points: x.points, createdAt: date(x.createdAt) }))) });
+    const seenAchievements = new Set<string>();
+    const achievementRows = ensureUniqueIds(data.customerAchievements.map((x) => ({ ...x, unlockedAt: x.unlockedAt ? date(x.unlockedAt) : null, createdAt: date(x.createdAt) }))).filter((x) => {
+      const key = `${x.userId}__${x.achievementId}`;
+      if (seenAchievements.has(key)) return false;
+      seenAchievements.add(key);
+      return true;
+    });
+    await t.customerAchievement.createMany({ data: achievementRows });
+    await t.exchangeListing.createMany({ data: ensureUniqueIds(data.exchangeListings.map((x) => ({ id: x.id, sellerId: x.sellerId, sellerName: x.sellerName, sellerAvatarColor: x.sellerAvatarColor, title: x.title, description: x.description, material: x.material, quantityKg: x.quantityKg, priceMinor: x.priceMinor, imageUrl: x.imageUrl ?? null, status: x.status, lat: x.lat, lng: x.lng, city: x.city, distanceKm: x.distanceKm ?? null, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) }))) });
+    await t.notification.createMany({ data: ensureUniqueIds(data.notifications.map((x) => ({ id: x.id, userId: x.userId, title: x.title, body: x.body, type: x.type, read: x.read, link: x.link ?? null, createdAt: date(x.createdAt) }))) });
+    await t.complaint.createMany({ data: ensureUniqueIds(data.complaints.map((x) => ({ id: x.id, customerId: x.customerId, pickupId: x.pickupId ?? null, category: x.category, description: x.description, status: x.status, resolution: x.resolution ?? null, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt) }))) });
+    for (const c of data.complaints) if (c.attachments.length) await t.complaintAttachment.createMany({ data: c.attachments.map((url, idx) => ({ id: `att_${c.id}_${idx}_${Math.random().toString(36).substring(2, 6)}`, complaintId: c.id, url })) });
+    const seenOtps = new Set<string>();
+    const otpRows = data.otpRecords.map((x) => ({ ...x, expiresAt: date(x.expiresAt), resendCooldownUntil: date(x.resendCooldownUntil), lockedUntil: x.lockedUntil ? date(x.lockedUntil) : null })).filter((x) => {
+      if (seenOtps.has(x.phone)) return false;
+      seenOtps.add(x.phone);
+      return true;
+    });
+    await t.otpRecord.createMany({ data: otpRows });
   });
 }

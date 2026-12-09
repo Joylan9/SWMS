@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, Bell, Moon, Sun,
-  ChevronDown, Plus, X, MessageSquare
+  Bell, Moon, Sun,
+  ChevronDown
 } from 'lucide-react';
 import { useClock } from '../../hooks/useClock';
 
 export default function TopNav({ dark, setDark, onLogout }) {
   const { formatted, shortDate } = useClock();
-  const [searchVal, setSearchVal] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -46,84 +44,6 @@ export default function TopNav({ dark, setDark, onLogout }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', height: '100%', padding: '0 20px', gap: 10 }}>
 
-        {/* Search bar */}
-        <div style={{ flex: 1, maxWidth: 400, position: 'relative' }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '0 12px',
-            height: 36,
-            borderRadius: 10,
-            background: dark ? 'rgba(255,255,255,0.06)' : '#F3F4F6',
-            border: `1px solid ${searchOpen ? '#22C55E' : 'transparent'}`,
-            boxShadow: searchOpen ? '0 0 0 3px rgba(34,197,94,0.12)' : 'none',
-            transition: 'all 0.18s ease',
-          }}>
-            <Search size={14} style={{ color: '#9CA3AF', flexShrink: 0 }} />
-            <input
-              value={searchVal}
-              onChange={e => setSearchVal(e.target.value)}
-              onFocus={() => setSearchOpen(true)}
-              onBlur={() => setTimeout(() => setSearchOpen(false), 200)}
-              placeholder="Search pickups, collectors, users…"
-              style={{
-                flex: 1,
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                fontSize: 13,
-                color: dark ? '#F9FAFB' : '#111827',
-                fontFamily: 'inherit',
-              }}
-            />
-            {searchVal
-              ? <button onClick={() => setSearchVal('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', display: 'flex' }}>
-                  <X size={13} />
-                </button>
-              : <span style={{
-                  fontSize: 10, padding: '2px 5px', borderRadius: 5,
-                  background: dark ? 'rgba(255,255,255,0.1)' : '#fff',
-                  color: '#9CA3AF', border: `1px solid ${dark ? 'rgba(255,255,255,0.1)' : '#E5E7EB'}`,
-                  fontFamily: 'monospace', flexShrink: 0,
-                }}>⌘K</span>
-            }
-          </div>
-
-          <AnimatePresence>
-            {searchOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.14 }}
-                style={{
-                  position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0,
-                  background: dark ? '#1A1D27' : '#fff',
-                  border: `1px solid ${dark ? '#2D3142' : '#E5E7EB'}`,
-                  borderRadius: 12, padding: 6,
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.1)',
-                }}
-              >
-                {['Dashboard', 'Pickup Requests', 'Collectors', 'Reports'].map(link => (
-                  <button key={link} style={{
-                    width: '100%', textAlign: 'left',
-                    padding: '8px 10px', borderRadius: 8,
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    fontSize: 13, color: dark ? '#E5E7EB' : '#374151',
-                    fontFamily: 'inherit',
-                    transition: 'background 0.1s',
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.background = dark ? 'rgba(255,255,255,0.05)' : '#F0FDF4'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'none'}
-                  >
-                    {link}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
 
         {/* Right side controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
@@ -144,17 +64,6 @@ export default function TopNav({ dark, setDark, onLogout }) {
             title={dark ? 'Light mode' : 'Dark mode'}
           >
             {dark ? <Sun size={15} color="#FBBF24" /> : <Moon size={15} color="#6B7280" />}
-          </motion.button>
-
-          {/* Messages */}
-          <motion.button whileTap={{ scale: 0.9 }} style={btnStyle} title="Messages">
-            <MessageSquare size={15} color="#6B7280" />
-            <span style={{
-              position: 'absolute', top: 6, right: 6,
-              width: 7, height: 7, borderRadius: '50%',
-              background: '#22C55E',
-              border: `2px solid ${dark ? '#0F1117' : '#fff'}`,
-            }} />
           </motion.button>
 
           {/* Notifications */}
@@ -223,23 +132,6 @@ export default function TopNav({ dark, setDark, onLogout }) {
             </AnimatePresence>
           </div>
 
-          {/* New Pickup CTA */}
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '0 14px', height: 36,
-              borderRadius: 10, border: 'none', cursor: 'pointer',
-              background: 'linear-gradient(135deg, #16A34A, #22C55E)',
-              color: '#fff', fontSize: 13, fontWeight: 600, fontFamily: 'inherit',
-              boxShadow: '0 2px 8px rgba(34,197,94,0.35)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Plus size={14} strokeWidth={2.5} />
-            New Pickup
-          </motion.button>
 
           {/* Profile */}
           <div style={{ position: 'relative' }}>

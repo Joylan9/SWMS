@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis,
   Tooltip, CartesianGrid
 } from 'recharts';
-import { pickupAnalyticsData } from '../../data/mockData';
+import { adminApi } from '../../lib/api';
 
 const PERIODS = ['Today', '7 Days', '30 Days'];
 
@@ -21,7 +21,7 @@ const CustomTooltip = ({ active, payload, label }) => {
         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <div style={{ width: 7, height: 7, borderRadius: '50%', background: p.color }} />
           <span style={{ color: '#6B7280' }}>{p.name}:</span>
-          <span style={{ fontWeight: 700, color: '#111827' }}>{p.value.toLocaleString('en-IN')}</span>
+          <span style={{ fontWeight: 700, color: '#111827' }}>{(p.value ?? 0).toLocaleString('en-IN')}</span>
         </div>
       ))}
     </div>
@@ -30,10 +30,29 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function PickupAnalytics() {
   const [period, setPeriod] = useState('7 Days');
+  const [chartData, setChartData] = useState([]);
+  const [completionRate, setCompletionRate] = useState(100);
+  const [loading, setLoading] = useState(true);
 
-  // Summary stats
-  const latest = pickupAnalyticsData[pickupAnalyticsData.length - 1];
-  const completionRate = Math.round((latest.completed / latest.scheduled) * 100);
+  const fetchAnalytics = useCallback(async () => {
+    try {
+      const res = await adminApi.getPickupAnalytics({ period });
+      if (res?.data) {
+        setChartData(res.data);
+        setCompletionRate(res.completionRate ?? 100);
+      }
+    } catch (err) {
+      console.error('Failed to load pickup analytics:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [period]);
+
+  useEffect(() => {
+    fetchAnalytics();
+    const interval = setInterval(fetchAnalytics, 15000);
+    return () => clearInterval(interval);
+  }, [fetchAnalytics]);
 
   return (
     <motion.div
@@ -105,7 +124,7 @@ export default function PickupAnalytics() {
       {/* Chart */}
       <div style={{ flex: 1 }}>
         <ResponsiveContainer width="100%" height={230}>
-          <AreaChart data={pickupAnalyticsData} margin={{ top: 5, right: 4, bottom: 0, left: -18 }}>
+          <AreaChart data={chartData} margin={{ top: 5, right: 4, bottom: 0, left: -18 }}>
             <defs>
               <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#22C55E" stopOpacity={0.18} />

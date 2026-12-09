@@ -140,7 +140,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0EDE6] text-[#16181D] flex flex-col lg:flex-row antialiased">
+    <div className="min-h-screen bg-[#F0EDE6] text-[#16181D] flex flex-col sm:flex-row antialiased">
       {/* ======================================================== */}
       {/* DESKTOP SIDEBAR (>=1024px) */}
       {/* ======================================================== */}
