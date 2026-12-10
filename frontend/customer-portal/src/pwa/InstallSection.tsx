@@ -24,6 +24,7 @@ export default function InstallSection() {
   const [tab, setTab] = useState<InstallGuide['id']>(guideIdForPlatform(platform));
   const guide = guideFor(tab, browser);
   const nativeHere = canPrompt && tab === guideIdForPlatform(platform);
+  const [note, setNote] = useState<'unavailable' | null>(null);
 
   return (
     <section id="install" className="overflow-hidden rounded-3xl border border-[#E7DFCD] bg-white shadow-sm" aria-labelledby="install-title">
@@ -87,32 +88,37 @@ export default function InstallSection() {
         </ol>
 
         <div className="mt-5">
-          {tab === 'apk' ? (
-            APK_URL ? (
-              <a
-                href={APK_URL}
-                className="inline-flex items-center gap-2 rounded-2xl bg-[#0E7C57] px-5 py-3 text-sm font-black text-white hover:bg-[#095C41]"
-              >
-                <Download className="h-4 w-4" /> Download APK
-              </a>
-            ) : (
-              <p className="rounded-2xl bg-[#F6F2E9] p-3 text-sm text-[#5C6A62]">
-                The APK download link will appear here once it is published.
-              </p>
-            )
-          ) : nativeHere ? (
-            <button
-              onClick={() => install()}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#0E7C57] px-5 py-3 text-sm font-black text-white hover:bg-[#095C41] active:scale-[.98] transition cursor-pointer"
+          {tab === 'apk' && APK_URL ? (
+            <a
+              href={APK_URL}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#0E7C57] px-5 py-3 text-sm font-black text-white hover:bg-[#095C41]"
             >
-              <Download className="h-4 w-4" /> Install app
-            </button>
-          ) : installed ? null : (
-            <p className="text-xs text-[#5C6A62]">
-              {tab === guideIdForPlatform(platform)
-                ? 'Your browser does not offer one-tap install here. Use the steps above.'
-                : 'Open this page on that device to install it there.'}
-            </p>
+              <Download className="h-4 w-4" /> Download APK
+            </a>
+          ) : tab === 'ios' || installed ? (
+            // Browsers do not allow a script to add an app on iPhone and iPad; the steps above are the only way.
+            !installed && <p className="text-xs text-[#5C6A62]">Safari has no install button, so follow the steps above.</p>
+          ) : (
+            <>
+              {tab === 'apk' && (
+                <p className="mb-3 rounded-2xl bg-[#F6F2E9] p-3 text-sm text-[#5C6A62]">
+                  The APK file is not published yet. The button below installs the same app straight from this page.
+                </p>
+              )}
+              <button
+                onClick={async () => setNote((await install()) === 'unavailable' ? 'unavailable' : null)}
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#0E7C57] px-5 py-3 text-sm font-black text-white hover:bg-[#095C41] active:scale-[.98] transition cursor-pointer"
+              >
+                <Download className="h-4 w-4" /> {tab === 'apk' ? 'Install app' : 'Install app on this device'}
+              </button>
+              {note === 'unavailable' && (
+                <p role="status" className="mt-3 text-xs text-[#5C6A62]">
+                  {nativeHere || tab === guideIdForPlatform(platform)
+                    ? 'This browser did not offer a one-tap install. Open the browser menu (three dots) and choose "Install app" or "Add to Home screen".'
+                    : 'Open this page on that device to install it there.'}
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>
