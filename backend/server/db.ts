@@ -35,6 +35,7 @@ import {
   createDefaultUser,
 } from './seed-data';
 import { REWARD_CATALOG } from './reward-catalog';
+import { createDemoContent, hashPin } from './seed-demo';
 
 export interface DatabaseSchema {
   users: User[];
@@ -67,6 +68,7 @@ const prisma = process.env.DATABASE_URL ? new PrismaClient() : null;
 
 function initializeFreshData(): DatabaseSchema {
   const defaultUserData = createDefaultUser();
+  const extra = createDemoContent();
   const defaultAdminUser: User = {
     id: 'usr_admin_default',
     phone: 'admin',
@@ -82,8 +84,8 @@ function initializeFreshData(): DatabaseSchema {
     doorstepOtps.push({
       id: 'otp_doorstep_demo',
       pickupId: activePickup.id,
-      codeHash: '81dc9bdb52d04dc20036dbd8313ed055', // hash for 1234
-      rawCodeForDev: '4821', // easily visible doorstep pin for test
+      codeHash: hashPin('4821'),
+      rawCodeForDev: '4821', // shown to the demo customer so the collector can be given the PIN
       expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
       attempts: 0,
       createdAt: new Date().toISOString(),
@@ -91,14 +93,14 @@ function initializeFreshData(): DatabaseSchema {
   }
 
   return {
-    users: [defaultUserData.user, defaultAdminUser],
-    customerProfiles: [defaultUserData.profile],
-    addresses: defaultUserData.addresses,
+    users: [defaultUserData.user, defaultAdminUser, ...extra.users],
+    customerProfiles: [defaultUserData.profile, ...extra.profiles],
+    addresses: [...defaultUserData.addresses, ...extra.addresses],
     wasteTypes: INITIAL_WASTE_TYPES,
     pricingRules: INITIAL_PRICING_RULES,
-    pickups: defaultUserData.pickups,
+    pickups: [...defaultUserData.pickups, ...extra.pickups],
     collectors: INITIAL_COLLECTORS,
-    doorstepOtps,
+    doorstepOtps: [...doorstepOtps, ...extra.doorstepOtps],
     payments: [
       {
         id: 'pmt_comp_1',
@@ -114,16 +116,17 @@ function initializeFreshData(): DatabaseSchema {
         createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
         updatedAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString(),
       },
+      ...extra.payments,
     ],
-    rewardLedgers: defaultUserData.ledger,
+    rewardLedgers: [...defaultUserData.ledger, ...extra.ledger],
     rewardCatalogItems: [...REWARD_CATALOG],
-    rewardRedemptions: [],
+    rewardRedemptions: extra.redemptions,
     achievements: INITIAL_ACHIEVEMENTS,
     customerAchievements: defaultUserData.achievements,
     exchangeHubs: INITIAL_EXCHANGE_HUBS,
-    exchangeListings: INITIAL_EXCHANGE_LISTINGS,
-    notifications: defaultUserData.notifications,
-    complaints: defaultUserData.complaints,
+    exchangeListings: [...INITIAL_EXCHANGE_LISTINGS, ...extra.listings],
+    notifications: [...defaultUserData.notifications, ...extra.notifications],
+    complaints: [...defaultUserData.complaints, ...extra.complaints],
     otpRecords: [],
     consentRecords: [],
   };

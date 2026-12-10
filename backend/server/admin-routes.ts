@@ -380,7 +380,7 @@ adminRouter.get('/users', (req: Request, res: Response) => {
     const matchingProfileIds = db.customerProfiles
       .filter((p) => (p.name || '').toLowerCase().includes(q) || (p.email || '').toLowerCase().includes(q))
       .map((p) => p.userId);
-    users = users.filter((u) => u.phone.includes(q) || matchingProfileIds.includes(u.id));
+    users = users.filter((u) => (u.email || '').toLowerCase().includes(q) || (u.phone || '').includes(q) || matchingProfileIds.includes(u.id));
   }
 
   const enriched = users.map((u) => {
@@ -451,8 +451,8 @@ adminRouter.delete('/users/:id', (req: Request, res: Response) => {
   // Soft-block: set role to a blocked sentinel (keeps FK integrity in Postgres)
   // We don't hard-delete to avoid FK cascade issues across all tables.
   user.role = 'COLLECTOR'; // re-use COLLECTOR as "blocked" marker isn't ideal; use a tombstone approach
-  // Actually: mark phone as blocked so they can't log in again
-  user.phone = `__blocked__${user.id}`;
+  // Actually: replace the sign-in email so they can't log in again
+  user.email = `__blocked__${user.id}`;
   user.updatedAt = new Date().toISOString();
   dbManager.persist();
   return res.json({ success: true, message: 'User blocked (soft-delete)' });

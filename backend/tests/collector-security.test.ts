@@ -35,7 +35,7 @@ describe('collector authentication', () => {
   });
 
   it('refuses a customer login code on the collector login', async () => {
-    await request(app).post('/api/auth/otp/request').send({ phone: '9876543210' }).expect(200);
+    await request(app).post('/api/auth/otp/request').send({ email: 'demo@swms.local' }).expect(200);
     await request(app).post('/api/collector/auth/verify').send({ phone: '9876543210', code: '1234' }).expect(400);
   });
 

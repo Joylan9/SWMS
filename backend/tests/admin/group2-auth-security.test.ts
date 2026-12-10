@@ -260,7 +260,7 @@ describe('GROUP 2: Auth and Security', () => {
     if (!customer2) {
       customer2 = {
         id: 'usr_customer_2',
-        phone: '+919999900000',
+        email: 'customer2@swms.local',
         role: 'CUSTOMER',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),

@@ -4,7 +4,7 @@ import { ALLOWED_TRANSITIONS, advancePickupStatus } from '../server/services/pic
 import { FakePaymentAdapter, RazorpayAdapter } from '../server/adapters/payments';
 import { getUserPointsBalance, getUserEcoStats, grantPoints } from '../server/services/rewards-service';
 import { dbManager, db } from '../server/db';
-import { verifyPhoneOtp } from '../server/services/otp-service';
+import { verifyEmailOtp } from '../server/services/otp-service';
 
 describe('SWMS Server Services & Business Rules', () => {
   beforeEach(() => {
@@ -120,7 +120,7 @@ describe('SWMS Server Services & Business Rules', () => {
 
   describe('Auth: OTP Limits & Verification', () => {
     it('rejects invalid OTP attempts and increments attempt count', () => {
-      const res = verifyPhoneOtp('+919876543210', '0000');
+      const res = verifyEmailOtp('demo@swms.local', '0000');
       // No active OTP in record currently without request
       expect(res.success).toBe(false);
     });

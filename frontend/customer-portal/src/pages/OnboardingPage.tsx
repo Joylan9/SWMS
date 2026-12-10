@@ -34,8 +34,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onComplete }) =>
   const [loading, setLoading] = useState<boolean>(false);
 
   // Form State
-  const [name, setName] = useState<string>('Akshay Kumar');
-  const [email, setEmail] = useState<string>('akshay.swms@gmail.com');
+  const [name, setName] = useState<string>('');
   const [avatarColor, setAvatarColor] = useState<string>('#0E7C57');
   const [propertyCategory, setPropertyCategory] = useState<string>('Apartment');
 
@@ -100,7 +99,6 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onComplete }) =>
     try {
       const res = await api.submitOnboarding({
         name,
-        email: email || undefined,
         avatarColor,
         propertyCategory,
         reminderPreference,
@@ -197,14 +195,6 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onComplete }) =>
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Akshay Kumar"
               required
-            />
-
-            <Input
-              label="Email Address (Optional for e-receipts)"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="akshay@gmail.com"
             />
 
             {/* Property category */}

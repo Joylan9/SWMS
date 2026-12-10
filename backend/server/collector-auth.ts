@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken';
 import type { NextFunction, Request, Response } from 'express';
 import { db } from './db';
-import { requestPhoneOtp, checkPhoneOtp } from './services/otp-service';
+import { requestOtp, checkOtp } from './services/otp-service';
+import { showDemoCodes } from './adapters/sms';
 import { realtimeBus } from './realtime';
 import { SESSION_SECRET, userIdFromToken } from './auth';
 
@@ -82,20 +83,20 @@ export async function collectorLoginRequest(req: Request, res: Response) {
   if (!collector) {
     return res.json({ success: true, message: 'If this number is registered, a code has been sent.', resendCooldownSeconds: 30 });
   }
-  const result = await requestPhoneOtp(phone);
+  const result = await requestOtp(phone);
   return res.json({
     success: result.success,
     message: result.success ? 'If this number is registered, a code has been sent.' : result.message,
     resendCooldownSeconds: result.resendCooldownSeconds,
-    ...(isProduction() ? {} : { demoCode: result.demoCode }),
+    ...(showDemoCodes() ? { demoCode: result.demoCode } : {}),
   });
 }
 
 export function collectorLoginVerify(req: Request, res: Response) {
   const { phone, code } = req.body || {};
   if (!phone || !code) return res.status(400).json({ error: 'Phone and code are required' });
-  const checked = checkPhoneOtp(phone, String(code));
-  const collector = checked.success ? db.collectors.find((c) => c.phone === checked.phone) : undefined;
+  const checked = checkOtp(phone, String(code));
+  const collector = checked.success ? db.collectors.find((c) => c.phone === checked.identifier) : undefined;
   if (!checked.success || !collector) {
     return res.status(400).json({ success: false, error: checked.success ? 'That code did not work.' : checked.message });
   }

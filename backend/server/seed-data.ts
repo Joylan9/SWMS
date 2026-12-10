@@ -377,6 +377,7 @@ export function createDefaultUser(): {
 
   const user: User = {
     id: userId,
+    email: 'demo@swms.local',
     phone: '+919876543210',
     role: 'CUSTOMER',
     createdAt: fiveDaysAgo.toISOString(),
@@ -387,7 +388,7 @@ export function createDefaultUser(): {
     id: 'prof_demo',
     userId,
     name: 'Akshay Kumar',
-    email: 'akshay.swms@gmail.com',
+    email: 'demo@swms.local',
     avatarColor: '#3E8E41',
     avatarUrl: '',
     propertyCategory: 'Individual House',
@@ -626,8 +627,8 @@ export function createDefaultUser(): {
       id: 'ca_2',
       userId,
       achievementId: 'ach_10kg',
-      progress: 8,
-      unlockedAt: null,
+      progress: 10,
+      unlockedAt: fiveDaysAgo.toISOString(),
       createdAt: fiveDaysAgo.toISOString(),
     },
     {
@@ -650,8 +651,8 @@ export function createDefaultUser(): {
       id: 'ca_5',
       userId,
       achievementId: 'ach_5pickups',
-      progress: 1,
-      unlockedAt: null,
+      progress: 5,
+      unlockedAt: fiveDaysAgo.toISOString(),
       createdAt: fiveDaysAgo.toISOString(),
     },
   ];
@@ -660,7 +661,7 @@ export function createDefaultUser(): {
     {
       id: 'notif_1',
       userId,
-      title: 'Collector En Route! 🚚',
+      title: 'Collector on the way',
       body: 'Rajesh Shetty is on the way to your doorstep. Estimated arrival in 12 mins.',
       type: 'PICKUP',
       read: false,
@@ -670,7 +671,7 @@ export function createDefaultUser(): {
     {
       id: 'notif_2',
       userId,
-      title: 'Pickup Completed 🎉',
+      title: 'Pickup completed',
       body: 'Your recyclable waste was verified. 42 Eco Points added to your wallet!',
       type: 'REWARD',
       read: true,
@@ -680,7 +681,7 @@ export function createDefaultUser(): {
     {
       id: 'notif_3',
       userId,
-      title: 'Welcome to SWMS Portal! 🌱',
+      title: 'Welcome to SWMS',
       body: 'Your 50 Eco Points joining bonus is ready. Start your first doorstep pickup!',
       type: 'SYSTEM',
       read: true,

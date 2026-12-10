@@ -5,8 +5,19 @@ export interface SmsAdapter {
   sendOtp(phone: string, otp: string): Promise<{ success: boolean; demoCode?: string }>;
 }
 
+/** Login codes may be shown on screen in development, or when the operator sets DEMO_MODE=true for a presentation. */
+export function showDemoCodes(): boolean {
+  return process.env.NODE_ENV !== 'production' || process.env.DEMO_MODE === 'true';
+}
+
 export class ConsoleSmsAdapter implements SmsAdapter {
   async sendOtp(phone: string, otp: string): Promise<{ success: boolean; demoCode?: string }> {
+    // Outside development the code must never leave the server (not in the response, not in logs),
+    // unless the operator turns on DEMO_MODE for a presentation without a real SMS or email service.
+    if (!showDemoCodes()) {
+      console.warn('No SMS provider is configured, so the login code was not delivered.');
+      return { success: false };
+    }
     console.log(`\n======================================================`);
     console.log(`📲 [SMS GATEWAY (DEV/CONSOLE)] To: ${phone} | OTP: [${otp}]`);
     console.log(`   Valid for 5 minutes. DO NOT SHARE THIS WITH ANYONE.`);

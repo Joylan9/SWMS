@@ -62,7 +62,9 @@ enum ReminderPreference {
 
 model User {
   id                   String           @id @default(cuid())
-  phone                String           @unique
+  // Customers sign in with their email address. The mobile number is an optional contact detail.
+  email                String?          @unique
+  phone                String?          @unique
   role                 Role             @default(CUSTOMER)
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
@@ -375,7 +377,7 @@ model ConsentRecord {
 }
 
 model OtpRecord {
-  phone              String   @id
+  identifier         String   @id
   codeHash           String
   demoCode           String?
   expiresAt          DateTime

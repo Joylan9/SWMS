@@ -5,7 +5,7 @@ import type { ConsentPurpose, ConsentRecord, PickupStatus } from '../types';
  * DPDP Act 2023 support: privacy notice, consent log, data export, erasure, retention.
  * Bump NOTICE_VERSION whenever the notice text or purposes change; users are then asked again.
  */
-export const NOTICE_VERSION = '2026-12-09';
+export const NOTICE_VERSION = '2026-12-10';
 
 const REQUIRED: ConsentPurpose[] = ['SERVICE', 'AGE_18_PLUS'];
 const ALL_PURPOSES: ConsentPurpose[] = ['SERVICE', 'AGE_18_PLUS', 'REMINDERS', 'PRODUCT_UPDATES'];
@@ -25,7 +25,7 @@ export function getPrivacyNotice() {
         required: true,
         label: 'Run my waste pickups',
         description:
-          'Use my phone number, name, addresses and pickup history to book and complete pickups, contact me about them, take payment, give reward points and handle complaints.',
+          'Use my email address, name, addresses and pickup history to book and complete pickups, contact me about them, take payment, give reward points and handle complaints.',
       },
       { id: 'AGE_18_PLUS', required: true, label: 'I am 18 years or older', description: 'SWMS is for adults. If you are under 18, a parent or guardian must use the app instead.' },
       {
@@ -58,7 +58,7 @@ export function getPrivacyNotice() {
       'Login codes are deleted when used or after 5 minutes.',
       'Doorstep PINs are deleted once used or after 30 minutes.',
       `Notifications are deleted after ${NOTIFICATION_RETENTION_DAYS} days.`,
-      'When you delete your account we remove your profile, addresses, rewards, complaints, listings and notifications and replace your phone number with a placeholder.',
+      'When you delete your account we remove your profile, addresses, rewards, complaints, listings and notifications and replace your email address with a placeholder.',
       'We keep pickup and payment records, with your name and address removed, for as long as Indian tax and accounting law requires.',
       'We keep a record of your consent choices, without personal details, to prove what you agreed to.',
     ],
@@ -140,7 +140,7 @@ export function exportUserData(userId: string) {
   return {
     exportedAt: new Date().toISOString(),
     noticeVersion: NOTICE_VERSION,
-    account: user ? { id: user.id, phone: user.phone, createdAt: user.createdAt } : null,
+    account: user ? { id: user.id, email: user.email ?? null, phone: user.phone ?? null, createdAt: user.createdAt } : null,
     profile: db.customerProfiles.find((p) => p.userId === userId) ?? null,
     addresses: db.addresses.filter((a) => a.userId === userId),
     pickups,
@@ -181,9 +181,10 @@ export function eraseUser(userId: string): { ok: true } | { ok: false; reason: s
   db.rewardLedgers = db.rewardLedgers.filter((r) => r.userId !== userId);
   db.rewardRedemptions = db.rewardRedemptions.filter((r) => r.userId !== userId);
   db.customerAchievements = db.customerAchievements.filter((a) => a.userId !== userId);
-  db.otpRecords = db.otpRecords.filter((o) => o.phone !== user.phone);
+  db.otpRecords = db.otpRecords.filter((o) => o.identifier !== user.email);
 
-  user.phone = `erased-${user.id}`;
+  user.email = `erased-${user.id}@erased.invalid`;
+  user.phone = undefined;
   user.erasedAt = new Date().toISOString();
   user.updatedAt = user.erasedAt;
 

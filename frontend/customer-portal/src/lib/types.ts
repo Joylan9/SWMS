@@ -20,7 +20,8 @@ export type ReminderPreference = 'MORNING_8' | 'EVENING_20' | 'NONE';
 
 export interface User {
   id: string;
-  phone: string;
+  email?: string;
+  phone?: string;
   role: 'CUSTOMER' | 'COLLECTOR' | 'ADMIN';
   createdAt: string;
   updatedAt: string;

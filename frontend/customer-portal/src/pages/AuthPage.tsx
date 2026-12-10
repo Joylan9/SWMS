@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Button } from '../components/ui/Button';
-import { PhoneInput } from '../components/ui/Input';
+import { Input } from '../components/ui/Input';
 import { Logo } from '../components/brand/Logo';
 import { api, setToken } from '../lib/api';
 import { useToast } from '../components/ui/Toast';
@@ -10,13 +10,14 @@ interface AuthPageProps {
   onSuccess: (userId: string, needsOnboarding: boolean) => void;
 }
 
-const DEMO_PHONE = '9876543210';
+const DEMO_EMAIL = 'demo@swms.local';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_LENGTH = 4;
 
 export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
   const { success, error } = useToast();
-  const [step, setStep] = useState<'PHONE' | 'OTP'>('PHONE');
-  const [phone, setPhone] = useState<string>(import.meta.env.DEV ? DEMO_PHONE : '');
+  const [step, setStep] = useState<'EMAIL' | 'OTP'>('EMAIL');
+  const [email, setEmail] = useState<string>(import.meta.env.DEV ? DEMO_EMAIL : '');
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(''));
   const [demoCode, setDemoCode] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -31,13 +32,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
 
   const requestOtp = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (phone.length !== 10) {
-      error('Enter a 10-digit mobile number');
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      error('Enter a valid email address');
       return;
     }
     setLoading(true);
     try {
-      const res = await api.requestOtp(phone);
+      const res = await api.requestOtp(email.trim());
       setDemoCode(res.demoCode ?? '');
       setDigits(Array(CODE_LENGTH).fill(''));
       setStep('OTP');
@@ -54,7 +55,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
     if (code.length !== CODE_LENGTH) return;
     setLoading(true);
     try {
-      const res = await api.verifyOtp(phone, code);
+      const res = await api.verifyOtp(email.trim(), code);
       setToken(res.token);
       onSuccess(res.userId, res.needsOnboarding);
     } catch (err) {
@@ -110,15 +111,25 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
             <span className="text-lg font-semibold text-[#0F1B15]">SWMS</span>
           </div>
 
-          {step === 'PHONE' ? (
+          {step === 'EMAIL' ? (
             <form onSubmit={requestOtp} className="space-y-6">
               <div>
                 <h2 className="text-2xl font-semibold text-[#0F1B15]">Sign in</h2>
-                <p className="mt-1.5 text-sm text-[#5C6A62]">Enter your mobile number. We will text you a 4-digit code.</p>
+                <p className="mt-1.5 text-sm text-[#5C6A62]">Enter your email address. We will send you a 4-digit code.</p>
               </div>
-              <PhoneInput value={phone} onChange={setPhone} label="Mobile number" disabled={loading} />
+              <Input
+                type="email"
+                label="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                inputMode="email"
+                placeholder="you@example.com"
+                disabled={loading}
+                required
+              />
               {import.meta.env.DEV && (
-                <p className="text-xs text-[#5C6A62]">Development build: demo number {DEMO_PHONE} is filled in for you.</p>
+                <p className="text-xs text-[#5C6A62]">Development build: demo address {DEMO_EMAIL} is filled in for you.</p>
               )}
               <Button type="submit" size="lg" loading={loading} className="w-full">
                 <span>Send code</span>
@@ -133,9 +144,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
               <div>
                 <h2 className="text-2xl font-semibold text-[#0F1B15]">Enter the code</h2>
                 <p className="mt-1.5 text-sm text-[#5C6A62]">
-                  Sent to +91 {phone}.{' '}
-                  <button type="button" onClick={() => setStep('PHONE')} className="font-medium text-[#0E7C57] underline">
-                    Change number
+                  Sent to {email.trim()}. Check your spam folder if it is not there.{' '}
+                  <button type="button" onClick={() => setStep('EMAIL')} className="font-medium text-[#0E7C57] underline">
+                    Change email
                   </button>
                 </p>
               </div>
@@ -164,7 +175,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
                   onClick={() => { setDigits(demoCode.split('')); verify(demoCode); }}
                   className="text-xs text-[#5C6A62] underline"
                 >
-                  Development build: use demo code {demoCode}
+                  Demo mode: use code {demoCode}
                 </button>
               )}
 

@@ -45,7 +45,7 @@ All three apps talk to the same server and the same database.
 | Sign in | Home | Pick waste types |
 |:---:|:---:|:---:|
 | ![Customer sign in](docs/images/customer-login.png) | ![Customer home](docs/images/customer-home.png) | ![Booking a pickup](docs/images/customer-schedule.png) |
-| Sign in with a mobile number and a one-time code. | Points, impact numbers and the pickup in progress. | Choose what you are giving away. |
+| Sign in with an email address and a one-time code. | Points, impact numbers and the pickup in progress. | Choose what you are giving away. |
 
 | Live tracking | Rewards | Eco Exchange |
 |:---:|:---:|:---:|
@@ -112,7 +112,7 @@ flowchart LR
     S -. live updates .-> K
     S -. live updates .-> A
     S --> M["Free map services<br/>OpenStreetMap + OSRM"]
-    S --> E["Optional: payments (Razorpay),<br/>SMS (MSG91), email (Brevo)"]
+    S --> E["Optional: payments (Razorpay),<br/>login-code and notice emails (Brevo)"]
 ```
 
 Key ideas:
@@ -136,7 +136,7 @@ Key ideas:
 | Login | One-time codes and signed tokens (JWT) | No passwords for citizens |
 | Maps and routes | Leaflet, OpenStreetMap, OSRM | Free, no key needed |
 | Payments (optional) | Razorpay | Common in India, test mode available |
-| SMS (optional) | MSG91 | Sends login codes by SMS |
+| Email (free) | Brevo | Sends the sign-in code and privacy confirmations |
 | Email (optional) | Brevo | Free plan, sends confirmations |
 | Tests | Vitest, Supertest | Fast automatic checks |
 | Hosting | Cloudflare Containers (server) and Pages (apps) | Global, low cost |
@@ -147,7 +147,7 @@ Key ideas:
 ## 6. Main features
 
 **For citizens**
-- Sign in with mobile number and one-time code
+- Sign in with email address and a one-time code (no passwords)
 - Book pickups by waste type, date and time slot, with price shown before booking
 - Live map tracking with road distance and arrival time
 - 4-digit doorstep code for safe handover
@@ -262,7 +262,7 @@ If port 5432 is busy, set `POSTGRES_PORT` in `infra/.env` and use the same port 
 
 | App | Address | Login |
 |---|---|---|
-| Customer app | http://localhost:5175 | Any 10-digit number. The code (`1234` in development) is shown on screen |
+| Customer app | http://localhost:5175 | `demo@swms.local` (a filled-in account with six weeks of history), or any email. In development the code is `1234` for the demo account and is shown on screen |
 | Admin dashboard | http://localhost:5173 | `admin@swms.local` / `admin123` |
 | Collector app | http://localhost:5174 | A registered collector phone, for example `9845012345`. The code is shown on screen |
 
@@ -323,7 +323,8 @@ Each site has a small function (`frontend/*/functions/api/[[path]].js`) that pas
    | `SESSION_SECRET`, `ADMIN_TOKEN_SECRET` | Two different long random strings (`openssl rand -hex 32`) |
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | Admin login. Make the hash inside `backend/` with `node -e "require('bcryptjs').hash('YOUR_PASSWORD',10).then(console.log)"` |
    | `GRIEVANCE_OFFICER_NAME`, `GRIEVANCE_EMAIL`, `GRIEVANCE_ADDRESS` | Shown to users under the DPDP Act |
-   | `BREVO_API_KEY`, `MAIL_FROM_EMAIL` | Optional. Confirmation emails |
+   | `BREVO_API_KEY`, `MAIL_FROM_EMAIL` | Sends the sign-in codes by email (free Brevo plan). Needed for real users |
+   | `DEMO_MODE` | `true` shows each sign-in code on screen, so the site can be used and presented without any email service. Set it to `false` once Brevo is working, otherwise anyone could sign in as anyone |
    | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Optional. Online payments |
 
    Secrets left empty are simply not passed on.
@@ -449,6 +450,6 @@ SWMS/
 **Still to do or improve**
 - Fill in the Grievance Officer details and have a lawyer review the privacy notice.
 - Keyboard and screen-reader testing across every screen, and a phone layout for the admin dashboard.
-- Real SMS (MSG91) and payments (Razorpay) need live keys.
+- Payments (Razorpay) need live keys. Collector login still uses a mobile number, so real SMS (MSG91) is needed for it; until then it relies on demo mode.
 - The "day streak" tile is a placeholder number and should be removed or made real.
 - Ideas for later: route planning for collectors, weight capture with a scale, Kannada and Hindi languages, a Google Play release.

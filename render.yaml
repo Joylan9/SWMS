@@ -18,6 +18,10 @@ services:
         generateValue: true
       - key: ADMIN_TOKEN_SECRET
         generateValue: true
+      # Shows each sign-in code on screen so the site works before email is set up.
+      # Set to "false" in the Render dashboard once Brevo (BREVO_API_KEY, MAIL_FROM_EMAIL) is added.
+      - key: DEMO_MODE
+        value: "true"
       - key: ADMIN_ORIGIN
         value: https://swms-2mi.pages.dev
       # Pasted once in the Render dashboard (never stored in this repo):

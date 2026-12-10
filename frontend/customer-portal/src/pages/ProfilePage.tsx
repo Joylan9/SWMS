@@ -48,7 +48,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   // Edit Profile Form State
   const [name, setName] = useState<string>(profile?.name || '');
-  const [email, setEmail] = useState<string>(profile?.email || '');
+  // The email address is the sign-in identity and cannot be edited here; the mobile number is optional.
+  const email = profile?.email || '';
+  const [phone, setPhone] = useState<string>('');
   const [propertyCategory, setPropertyCategory] = useState<string>(profile?.propertyCategory || 'Apartment');
   const [reminderPreference, setReminderPreference] = useState<string>(profile?.reminderPreference || 'MORNING_8');
   const [savingProfile, setSavingProfile] = useState<boolean>(false);
@@ -110,6 +112,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
 
   useEffect(() => {
+    api.getProfile().then((r) => setPhone(r.user.phone || '')).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     loadAddresses();
     loadPayments();
   }, []);
@@ -134,7 +140,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     try {
       await api.updateProfile({
         name,
-        email: email || null,
+        phone,
         propertyCategory,
         reminderPreference: reminderPreference as any,
       });
@@ -253,10 +259,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             />
 
             <Input
-              label="Email Address (For Tax Invoices & E-Receipts)"
+              label="Email address (you sign in with this)"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              readOnly
+              disabled
+            />
+
+            <Input
+              label="Mobile number (optional)"
+              type="tel"
+              inputMode="numeric"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              hint="Only the collector assigned to your pickup can see this, so they can call you at the door."
             />
 
             <div>

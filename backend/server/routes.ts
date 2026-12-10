@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import crypto from 'crypto';
 import { db, dbManager } from './db';
-import { requestPhoneOtp, verifyPhoneOtp, verifyDoorstepOtp } from './services/otp-service';
+import { requestOtp, verifyEmailOtp, verifyDoorstepOtp, isValidEmail, normaliseIdentifier } from './services/otp-service';
 import { calculatePricingQuote } from './services/pricing-service';
 import { createPickup, advancePickupStatus, getCustomerPickups } from './services/pickup-service';
 import { simulateCollectorDrive } from './services/assignment-service';
@@ -36,10 +36,10 @@ apiRouter.use(customerAuth);
 
 apiRouter.post('/auth/otp/request', async (req: Request, res: Response) => {
   try {
-    const { phone } = req.body;
-    if (!phone) return res.status(400).json({ error: 'Phone number is required' });
+    const email = normaliseIdentifier(req.body?.email);
+    if (!isValidEmail(email)) return res.status(400).json({ error: 'Enter a valid email address' });
 
-    const result = await requestPhoneOtp(phone);
+    const result = await requestOtp(email);
     return res.json(result);
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
@@ -48,10 +48,10 @@ apiRouter.post('/auth/otp/request', async (req: Request, res: Response) => {
 
 apiRouter.post('/auth/otp/verify', (req: Request, res: Response) => {
   try {
-    const { phone, code } = req.body;
-    if (!phone || !code) return res.status(400).json({ error: 'Phone and code are required' });
+    const { email, code } = req.body;
+    if (!email || !code) return res.status(400).json({ error: 'Email and code are required' });
 
-    const result = verifyPhoneOtp(phone, code);
+    const result = verifyEmailOtp(email, String(code));
     if (!result.success) {
       return res.status(400).json(result);
     }
@@ -129,7 +129,7 @@ apiRouter.delete('/privacy/account', (req: Request, res: Response) => {
 apiRouter.post('/customer/onboarding', (req: Request, res: Response) => {
   try {
     const userId = getAuthUserId(req);
-    const { name, email, avatarColor, propertyCategory, reminderPreference, address } = req.body;
+    const { name, avatarColor, propertyCategory, reminderPreference, address } = req.body;
 
     let profile = db.customerProfiles.find((p) => p.userId === userId);
     if (!profile) {
@@ -137,7 +137,7 @@ apiRouter.post('/customer/onboarding', (req: Request, res: Response) => {
         id: `prof_${Date.now()}`,
         userId,
         name: name || 'Citizen Recycler',
-        email: email || null,
+        email: db.users.find((u) => u.id === userId)?.email ?? null,
         avatarColor: avatarColor || '#3E8E41',
         propertyCategory: propertyCategory || 'Apartment',
         reminderPreference: reminderPreference || 'NONE',
@@ -146,7 +146,6 @@ apiRouter.post('/customer/onboarding', (req: Request, res: Response) => {
       db.customerProfiles.push(profile);
     } else {
       profile.name = name || profile.name || 'Citizen Recycler';
-      profile.email = email || profile.email;
       profile.avatarColor = avatarColor || profile.avatarColor;
       profile.propertyCategory = propertyCategory || profile.propertyCategory;
       profile.reminderPreference = reminderPreference || profile.reminderPreference;
@@ -210,9 +209,14 @@ apiRouter.put('/customer/profile', (req: Request, res: Response) => {
   const profile = db.customerProfiles.find((p) => p.userId === userId);
   if (!profile) return res.status(404).json({ error: 'Profile not found' });
 
-  const { name, email, avatarColor, propertyCategory, reminderPreference } = req.body;
+  const { name, phone, avatarColor, propertyCategory, reminderPreference } = req.body;
   if (name !== undefined) profile.name = name;
-  if (email !== undefined) profile.email = email;
+  // The sign-in email cannot be changed here. The mobile number is optional and only shown to the assigned collector.
+  if (phone !== undefined) {
+    const digits = String(phone).replace(/D/g, '').slice(-10);
+    const user = db.users.find((u) => u.id === userId);
+    if (user) user.phone = digits || undefined;
+  }
   if (avatarColor !== undefined) profile.avatarColor = avatarColor;
   if (propertyCategory !== undefined) profile.propertyCategory = propertyCategory;
   if (reminderPreference !== undefined) profile.reminderPreference = reminderPreference;

@@ -6,12 +6,12 @@ import { db, dbManager } from '../server/db';
 import { purgeExpiredData } from '../server/services/privacy-service';
 
 const app = createApp();
-const PHONE = '+919876543210'; // dev demo number: OTP is always 1234 outside production
+const EMAIL = 'demo@swms.local'; // dev demo account: the code is always 1234 outside production
 
 /** Logs in through the real OTP flow and returns the session token. */
 async function login(): Promise<{ token: string; userId: string; consentRequired: boolean }> {
-  await request(app).post('/api/auth/otp/request').send({ phone: PHONE }).expect(200);
-  const res = await request(app).post('/api/auth/otp/verify').send({ phone: PHONE, code: '1234' }).expect(200);
+  await request(app).post('/api/auth/otp/request').send({ email: EMAIL }).expect(200);
+  const res = await request(app).post('/api/auth/otp/verify').send({ email: EMAIL, code: '1234' }).expect(200);
   return { token: res.body.token, userId: res.body.userId, consentRequired: res.body.consentRequired };
 }
 
@@ -103,11 +103,11 @@ describe('DPDP export and erasure', () => {
     await request(app).delete('/api/privacy/account').set(bearer(token)).expect(200);
 
     const user = db.users.find((u) => u.id === userId)!;
-    expect(user.phone).toBe(`erased-${userId}`);
+    expect(user.email).toBe(`erased-${userId}@erased.invalid`);
     expect(user.erasedAt).toBeTruthy();
     expect(db.addresses.some((a) => a.userId === userId)).toBe(false);
     expect(db.customerProfiles.some((p) => p.userId === userId)).toBe(false);
-    expect(db.consentRecords.filter((c) => c.userId === userId).every((c) => !c.userId.includes(PHONE))).toBe(true);
+    expect(db.consentRecords.filter((c) => c.userId === userId).every((c) => !c.userId.includes(EMAIL))).toBe(true);
 
     await request(app).get('/api/customer/profile').set(bearer(token)).expect(401); // old token is dead
   });
@@ -133,16 +133,60 @@ describe('storage limitation', () => {
     const future = new Date(Date.now() + 60_000).toISOString();
     const old = new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString();
     db.otpRecords.push(
-      { phone: '+911', codeHash: 'x', expiresAt: past, attempts: 0, resendCooldownUntil: past },
-      { phone: '+912', codeHash: 'x', expiresAt: past, attempts: 5, resendCooldownUntil: past, lockedUntil: future },
+      { identifier: '+911', codeHash: 'x', expiresAt: past, attempts: 0, resendCooldownUntil: past },
+      { identifier: '+912', codeHash: 'x', expiresAt: past, attempts: 5, resendCooldownUntil: past, lockedUntil: future },
     );
     db.notifications.push({ id: 'n_old', userId: 'u', title: 't', body: 'b', type: 'SYSTEM', read: true, createdAt: old });
 
     const result = purgeExpiredData();
 
     expect(result.otps).toBeGreaterThanOrEqual(1);
-    expect(db.otpRecords.some((o) => o.phone === '+911')).toBe(false);
-    expect(db.otpRecords.some((o) => o.phone === '+912')).toBe(true);
+    expect(db.otpRecords.some((o) => o.identifier === '+911')).toBe(false);
+    expect(db.otpRecords.some((o) => o.identifier === '+912')).toBe(true);
     expect(db.notifications.some((n) => n.id === 'n_old')).toBe(false);
+  });
+});
+
+describe('email sign-in', () => {
+  it('rejects an address that is not an email', async () => {
+    await request(app).post('/api/auth/otp/request').send({ email: 'not-an-email' }).expect(400);
+    await request(app).post('/api/auth/otp/request').send({ phone: '9876543210' }).expect(400);
+  });
+
+  it('creates an account from the email on first sign-in', async () => {
+    const email = 'New.Person@Example.com';
+    await request(app).post('/api/auth/otp/request').send({ email }).expect(200);
+    const res = await request(app).post('/api/auth/otp/verify').send({ email, code: '0000' }).expect(400);
+    expect(res.body.success).toBe(false);
+    expect(db.users.some((u) => u.email === 'new.person@example.com')).toBe(false);
+  });
+
+  it('never returns the code when running in production without demo mode', async () => {
+    const before = { env: process.env.NODE_ENV, demo: process.env.DEMO_MODE };
+    process.env.NODE_ENV = 'production';
+    delete process.env.DEMO_MODE;
+    try {
+      const res = await request(app).post('/api/auth/otp/request').send({ email: 'someone@example.com' });
+      expect(res.body.demoCode).toBeUndefined();
+      expect(res.body.success).toBe(false);
+      expect(JSON.stringify(res.body)).not.toMatch(/\b\d{4}\b/);
+    } finally {
+      process.env.NODE_ENV = before.env;
+      if (before.demo !== undefined) process.env.DEMO_MODE = before.demo;
+    }
+  });
+
+  it('shows the code in production only when DEMO_MODE is on', async () => {
+    const before = { env: process.env.NODE_ENV, demo: process.env.DEMO_MODE };
+    process.env.NODE_ENV = 'production';
+    process.env.DEMO_MODE = 'true';
+    try {
+      const res = await request(app).post('/api/auth/otp/request').send({ email: 'presenter@example.com' }).expect(200);
+      expect(res.body.demoCode).toMatch(/^\d{4}$/);
+    } finally {
+      process.env.NODE_ENV = before.env;
+      if (before.demo === undefined) delete process.env.DEMO_MODE;
+      else process.env.DEMO_MODE = before.demo;
+    }
   });
 });

@@ -49,7 +49,7 @@ export default function Users() {
         <Search size={16} color="#5C6A62" />
         <input
           type="text"
-          placeholder="Search users by name, phone, or email..."
+          placeholder="Search users by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{ width: '100%', border: 'none', outline: 'none', fontSize: 13 }}
@@ -61,7 +61,7 @@ export default function Users() {
           <thead>
             <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E7DFCD', color: '#5C6A62', fontSize: 12 }}>
               <th style={{ padding: '12px 18px' }}>Name</th>
-              <th style={{ padding: '12px 18px' }}>Phone</th>
+              <th style={{ padding: '12px 18px' }}>Sign-in email</th>
               <th style={{ padding: '12px 18px' }}>Email</th>
               <th style={{ padding: '12px 18px' }}>Pickups</th>
               <th style={{ padding: '12px 18px' }}>Eco Points</th>
@@ -77,7 +77,7 @@ export default function Users() {
               users.map((u) => (
                 <tr key={u.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
                   <td style={{ padding: '14px 18px', fontWeight: 600 }}>{u.profile?.name || 'Customer'}</td>
-                  <td style={{ padding: '14px 18px', color: '#44504A', fontFamily: 'monospace' }}>{u.phone}</td>
+                  <td style={{ padding: '14px 18px', color: '#44504A', fontFamily: 'monospace' }}>{u.email || u.phone || '-'}</td>
                   <td style={{ padding: '14px 18px', color: '#5C6A62' }}>{u.profile?.email || '—'}</td>
                   <td style={{ padding: '14px 18px', fontWeight: 600 }}>{u.pickupCount ?? 0}</td>
                   <td style={{ padding: '14px 18px' }}>

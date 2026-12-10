@@ -20,7 +20,10 @@ export type ReminderPreference = 'MORNING_8' | 'EVENING_20' | 'NONE';
 
 export interface User {
   id: string;
-  phone: string;
+  /** Sign-in identity for customers. */
+  email?: string;
+  /** Optional contact number, so a collector can call the customer. */
+  phone?: string;
   role: Role;
   createdAt: string;
   updatedAt: string;
@@ -291,7 +294,8 @@ export interface Complaint {
 }
 
 export interface OtpRecord {
-  phone: string;
+  /** Email address (customers) or mobile number (collectors) the code was sent to. */
+  identifier: string;
   codeHash: string;
   demoCode?: string;
   expiresAt: string;

@@ -73,7 +73,7 @@ export async function persistRelationalState(prisma: PrismaClient, data: Databas
       if (!userIds.has(listing.sellerId)) {
         users.push({
           id: listing.sellerId,
-          phone: `imported-${listing.sellerId}`,
+          email: `imported-${listing.sellerId}@imported.invalid`,
           role: 'CUSTOMER',
           createdAt: listing.createdAt,
           updatedAt: listing.updatedAt,
@@ -90,7 +90,7 @@ export async function persistRelationalState(prisma: PrismaClient, data: Databas
     await t.pricingRule.deleteMany(); await t.wasteType.deleteMany(); await t.address.deleteMany();
     await t.customerProfile.deleteMany(); await t.otpRecord.deleteMany(); await t.collector.deleteMany();
     await t.exchangeHub.deleteMany(); await t.achievement.deleteMany(); await t.user.deleteMany();
-    await t.user.createMany({ data: users.map((x) => ({ id: x.id, phone: x.phone, role: x.role, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt), erasedAt: x.erasedAt ? date(x.erasedAt) : null })) });
+    await t.user.createMany({ data: users.map((x) => ({ id: x.id, email: x.email ?? null, phone: x.phone ?? null, role: x.role, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt), erasedAt: x.erasedAt ? date(x.erasedAt) : null })) });
     await t.consentRecord.createMany({ data: data.consentRecords.filter((c) => userIds.has(c.userId)).map((x) => ({ id: x.id, userId: x.userId, purpose: x.purpose, granted: x.granted, noticeVersion: x.noticeVersion, source: x.source, createdAt: date(x.createdAt) })) });
     await t.customerProfile.createMany({ data: data.customerProfiles.map((x) => ({ ...x, onboardingCompletedAt: x.onboardingCompletedAt ? date(x.onboardingCompletedAt) : null })) });
     await t.address.createMany({ data: data.addresses.map((x) => ({ ...x, createdAt: date(x.createdAt), updatedAt: date(x.updatedAt ?? x.createdAt) })) });
@@ -132,8 +132,8 @@ export async function persistRelationalState(prisma: PrismaClient, data: Databas
     for (const c of data.complaints) if (c.attachments.length) await t.complaintAttachment.createMany({ data: c.attachments.map((url, idx) => ({ id: `att_${c.id}_${idx}_${Math.random().toString(36).substring(2, 6)}`, complaintId: c.id, url })) });
     const seenOtps = new Set<string>();
     const otpRows = data.otpRecords.map((x) => ({ ...x, expiresAt: date(x.expiresAt), resendCooldownUntil: date(x.resendCooldownUntil), lockedUntil: x.lockedUntil ? date(x.lockedUntil) : null })).filter((x) => {
-      if (seenOtps.has(x.phone)) return false;
-      seenOtps.add(x.phone);
+      if (seenOtps.has(x.identifier)) return false;
+      seenOtps.add(x.identifier);
       return true;
     });
     await t.otpRecord.createMany({ data: otpRows });

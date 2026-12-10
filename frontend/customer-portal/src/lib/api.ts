@@ -77,12 +77,12 @@ export interface ConsentState {
 
 export const api = {
   // Auth
-  requestOtp: (phone: string) => request<{ success: boolean; message: string; resendCooldownSeconds: number; demoCode?: string }>('/auth/otp/request', {
+  requestOtp: (email: string) => request<{ success: boolean; message: string; resendCooldownSeconds: number; demoCode?: string }>('/auth/otp/request', {
     method: 'POST',
-    body: JSON.stringify({ phone }),
+    body: JSON.stringify({ email }),
   }),
 
-  verifyOtp: (phone: string, code: string) => request<{
+  verifyOtp: (email: string, code: string) => request<{
     success: boolean;
     userId: string;
     user: User;
@@ -92,7 +92,7 @@ export const api = {
     consentRequired: boolean;
   }>('/auth/otp/verify', {
     method: 'POST',
-    body: JSON.stringify({ phone, code }),
+    body: JSON.stringify({ email, code }),
   }),
 
   getSession: () => request<{
@@ -134,7 +134,7 @@ export const api = {
   // Profile & Addresses
   getProfile: () => request<{ user: User; profile: CustomerProfile; stats: EcoStats }>('/customer/profile'),
 
-  updateProfile: (data: Partial<CustomerProfile>) => request<{ success: boolean; profile: CustomerProfile }>('/customer/profile', {
+  updateProfile: (data: Partial<CustomerProfile> & { phone?: string }) => request<{ success: boolean; profile: CustomerProfile }>('/customer/profile', {
     method: 'PUT',
     body: JSON.stringify(data),
   }),
