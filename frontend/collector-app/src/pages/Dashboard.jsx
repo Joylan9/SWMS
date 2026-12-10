@@ -16,6 +16,8 @@ export function Dashboard({ onOpenPickup, defaultTab = 'requests' }) {
   const [pickups, setPickups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState(defaultTab);
+  // The bottom navigation changes defaultTab; follow it.
+  useEffect(() => setTab(defaultTab), [defaultTab]);
   const [accepting, setAccepting] = useState(null);
 
   const load = useCallback(async () => {

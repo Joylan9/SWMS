@@ -1,15 +1,15 @@
 name: Test and deploy
 
-# Every push to main is tested and, if it passes, goes live on Cloudflare.
-# Pull requests are tested only. Setup steps: docs/reference/deployment.md
+# Every push to main or Final (by any collaborator, from any computer) is tested and, if it
+# passes, goes live on Cloudflare. Pull requests are tested only. Setup steps: README.md, section 12
 on:
   push:
-    branches: [main]
+    branches: [main, Final]
   pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'deploy-production' }}
   cancel-in-progress: false
 
 jobs:

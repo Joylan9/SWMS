@@ -2,7 +2,7 @@ name: Build Android app (APK)
 
 # The Android app is a thin shell (a Trusted Web Activity) around the live customer site.
 # Website updates reach installed phones by themselves; run this only when the app icon,
-# name or colours change. Setup steps: docs/reference/android-apk.md
+# name or colours change. Setup steps: README.md, section 12
 on:
   workflow_dispatch:
 
@@ -19,7 +19,7 @@ jobs:
       - name: Check settings
         run: |
           [ -n "$WEB_HOST" ] || { echo "Set the repository variable WEB_HOST (for example app.yourdomain.in)."; exit 1; }
-          [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ] || { echo "Add the ANDROID_KEYSTORE_BASE64 secret. See docs/reference/android-apk.md."; exit 1; }
+          [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ] || { echo "Add the ANDROID_KEYSTORE_BASE64 secret. See README.md, section 12."; exit 1; }
 
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
