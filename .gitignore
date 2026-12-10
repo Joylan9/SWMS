@@ -40,3 +40,6 @@ android/build/
 
 # Wrangler temp files
 .wrangler/
+
+# Local-only values (passwords, connection strings). Never commit.
+.local/

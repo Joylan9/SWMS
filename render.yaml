@@ -1,0 +1,29 @@
+# Free hosting for the SWMS API on Render. Setup steps: README.md, section 12.
+# Render builds backend/Dockerfile, applies the database migrations and starts the API.
+services:
+  - type: web
+    name: swms-api
+    runtime: docker
+    plan: free
+    # The API keeps its data in memory and saves snapshots to Postgres, so run exactly one instance.
+    numInstances: 1
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_TOKEN_SECRET
+        generateValue: true
+      - key: ADMIN_ORIGIN
+        value: https://swms-2mi.pages.dev
+      # Pasted once in the Render dashboard (never stored in this repo):
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
