@@ -18,8 +18,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#F0EDE6',
-        theme_color: '#3E8E41',
+        background_color: '#F6F2E9',
+        theme_color: '#0E7C57',
         categories: ['utilities', 'lifestyle'],
         icons: [
           { src: '/icons/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

@@ -112,10 +112,18 @@ jobs:
       - name: Build
         working-directory: frontend/${{ matrix.app }}
         env:
-          VITE_APK_URL: ${{ vars.APK_URL }}
+          VITE_APK_URL: ${{ vars.APK_URL || format('https://github.com/{0}/releases/download/android-latest/swms.apk', github.repository) }}
         run: |
           npm ci
           npm run build
+      - name: Let the Android app open this site full-screen
+        if: matrix.app == 'customer-portal' && vars.ANDROID_CERT_SHA256 != ''
+        working-directory: frontend/customer-portal
+        run: |
+          mkdir -p dist/.well-known
+          cat > dist/.well-known/assetlinks.json <<JSON
+          [{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"${{ vars.ANDROID_PACKAGE_ID || 'app.swms.customer' }}","sha256_cert_fingerprints":["${{ vars.ANDROID_CERT_SHA256 }}"]}}]
+          JSON
       - name: Point the site at the API
         working-directory: frontend/${{ matrix.app }}
         run: sed -i "s#__API_ORIGIN__#${{ vars.API_ORIGIN }}#" wrangler.jsonc
