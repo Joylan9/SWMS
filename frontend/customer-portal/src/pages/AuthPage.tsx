@@ -67,6 +67,25 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
     }
   };
 
+  // One-tap tour of the demo account. Works while the server is in demo mode, because only then does it hand back the code.
+  const demoLogin = async () => {
+    setLoading(true);
+    try {
+      const res = await api.requestOtp(DEMO_EMAIL);
+      if (!res.demoCode) {
+        error('Demo sign-in is not available', 'Sign in with your email instead.');
+        return;
+      }
+      const session = await api.verifyOtp(DEMO_EMAIL, res.demoCode);
+      setToken(session.token);
+      onSuccess(session.userId, session.needsOnboarding);
+    } catch (err) {
+      error('Could not open the demo account', err instanceof Error ? err.message : undefined);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Accepts one digit, several typed quickly, or a pasted code: fills from the box that changed.
   const fill = (index: number, value: string) => {
     const incoming = value.replace(/\D/g, '');
@@ -138,6 +157,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onSuccess }) => {
               <p className="text-xs text-[#5C6A62] leading-relaxed">
                 Next you will see how we use your data and choose what you agree to.
               </p>
+              <div className="flex items-center gap-3 text-xs text-[#5C6A62]" aria-hidden>
+                <span className="h-px flex-1 bg-[#E7DFCD]" />
+                or
+                <span className="h-px flex-1 bg-[#E7DFCD]" />
+              </div>
+              <Button type="button" variant="outline" size="lg" onClick={demoLogin} disabled={loading} className="w-full">
+                Try the demo account
+              </Button>
+              <p className="-mt-3 text-xs text-[#5C6A62]">Opens a ready-made account with pickups, rewards and listings, so you can see how the app works.</p>
             </form>
           ) : (
             <div className="space-y-6">

@@ -42,7 +42,13 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   const token = getToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const res = await fetch(`/api${endpoint}`, { ...options, headers });
+  let res: Response;
+  try {
+    res = await fetch(`/api${endpoint}`, { ...options, headers });
+  } catch {
+    // The browser could not reach the server at all (no internet, DNS failure). It says only "Failed to fetch".
+    throw new ApiError('Cannot reach the SWMS server. Check your internet connection and try again.', 0, 'NETWORK');
+  }
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }));
@@ -335,7 +341,7 @@ export const api = {
     method: 'POST',
   }),
 
-  reverseGeocode: (lat: number, lng: number) => request<{ formattedAddress: string; city: string; landmark?: string }>('/dev/reverse-geocode', {
+  reverseGeocode: (lat: number, lng: number) => request<{ formattedAddress: string; city: string; landmark?: string; line1?: string }>('/geocode/reverse', {
     method: 'POST',
     body: JSON.stringify({ lat, lng }),
   }),

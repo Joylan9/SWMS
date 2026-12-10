@@ -69,7 +69,8 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onComplete }) =>
           const res = await api.reverseGeocode(detectedLat, detectedLng);
           if (res.formattedAddress) {
             setFormattedAddress(res.formattedAddress);
-            if (res.landmark) setLandmark(res.landmark);
+            setLandmark(res.landmark || '');
+            if (res.line1) setLine1(res.line1);
           }
           success('Location Detected', 'Pin updated to current GPS location');
         } catch (e) {
@@ -280,8 +281,11 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onComplete }) =>
                   setLat(newLat);
                   setLng(newLng);
                   api.reverseGeocode(newLat, newLng).then((res) => {
-                    if (res.formattedAddress) setFormattedAddress(res.formattedAddress);
-                  });
+                    if (!res.formattedAddress) return;
+                    setFormattedAddress(res.formattedAddress);
+                    setLandmark(res.landmark || '');
+                    if (res.line1) setLine1(res.line1);
+                  }).catch(() => {});
                 }}
                 className="h-52 w-full rounded-2xl shadow-inner"
               />

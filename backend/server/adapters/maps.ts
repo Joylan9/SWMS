@@ -2,12 +2,12 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export interface MapsAdapter {
-  reverseGeocode(lat: number, lng: number): Promise<{ formattedAddress: string; city: string; landmark?: string }>;
+  reverseGeocode(lat: number, lng: number): Promise<{ formattedAddress: string; city: string; landmark?: string; line1?: string }>;
   calculateDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number;
 }
 
 export class OsmMapsAdapter implements MapsAdapter {
-  async reverseGeocode(lat: number, lng: number): Promise<{ formattedAddress: string; city: string; landmark?: string }> {
+  async reverseGeocode(lat: number, lng: number): Promise<{ formattedAddress: string; city: string; landmark?: string; line1?: string }> {
     try {
       const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
       const res = await fetch(url, {
@@ -54,7 +54,7 @@ export class GoogleMapsAdapter implements MapsAdapter {
     this.fallback = new OsmMapsAdapter();
   }
 
-  async reverseGeocode(lat: number, lng: number): Promise<{ formattedAddress: string; city: string; landmark?: string }> {
+  async reverseGeocode(lat: number, lng: number): Promise<{ formattedAddress: string; city: string; landmark?: string; line1?: string }> {
     if (!this.apiKey) {
       return this.fallback.reverseGeocode(lat, lng);
     }

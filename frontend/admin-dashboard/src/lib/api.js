@@ -28,10 +28,13 @@ export async function apiFetch(endpoint, options = {}) {
   }
 
   const url = `${BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(url, { ...options, headers });
+  } catch {
+    // No internet or a DNS failure: the browser only says "Failed to fetch".
+    throw new Error('Cannot reach the SWMS server. Check your internet connection and try again.');
+  }
 
   if (response.status === 401 && !endpoint.includes('/auth/login')) {
     clearToken();

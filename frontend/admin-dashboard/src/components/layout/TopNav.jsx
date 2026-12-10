@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Bell, Moon, Sun,
+  Bell, Moon, Sun, Menu,
   ChevronDown
 } from 'lucide-react';
 import { useClock } from '../../hooks/useClock';
 
-export default function TopNav({ dark, setDark, onLogout }) {
+export default function TopNav({ dark, setDark, onLogout, mobile = false, onMenu }) {
   const { formatted, shortDate } = useClock();
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -45,11 +45,17 @@ export default function TopNav({ dark, setDark, onLogout }) {
       <div style={{ display: 'flex', alignItems: 'center', height: '100%', padding: '0 20px', gap: 10 }}>
 
 
+        {mobile && (
+          <button onClick={onMenu} aria-label="Open menu" style={btnStyle}>
+            <Menu size={17} color="#5C6A62" />
+          </button>
+        )}
+
         {/* Right side controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
 
           {/* Date/time — hidden on small screens */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', marginRight: 4, lineHeight: 1.3 }}>
+          <div style={{ display: mobile ? 'none' : 'flex', flexDirection: 'column', alignItems: 'flex-end', marginRight: 4, lineHeight: 1.3 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: dark ? '#F9FAFB' : '#0F1B15', fontVariantNumeric: 'tabular-nums' }}>
               {formatted}
             </span>
@@ -95,7 +101,7 @@ export default function TopNav({ dark, setDark, onLogout }) {
                   transition={{ duration: 0.14 }}
                   style={{
                     position: 'absolute', right: 0, top: 'calc(100% + 8px)',
-                    width: 300, borderRadius: 14,
+                    width: 300, maxWidth: 'calc(100vw - 32px)', borderRadius: 14,
                     background: dark ? '#1A1D27' : '#fff',
                     border: `1px solid ${dark ? '#2D3142' : '#E7DFCD'}`,
                     boxShadow: '0 12px 32px rgba(0,0,0,0.12)',

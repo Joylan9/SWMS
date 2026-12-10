@@ -16,10 +16,12 @@ const navItems = [
   { id: 'install',          label: 'Install App',      icon: Download },
 ];
 
-export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveNav, onLogout }) {
+export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveNav, onLogout, mobile = false, open = false, onClose }) {
+  const pick = (id) => { setActiveNav(id); if (mobile && onClose) onClose(); };
   return (
     <motion.aside
-      animate={{ width: collapsed ? 64 : 232 }}
+      initial={false}
+      animate={{ width: collapsed ? 64 : 232, x: mobile && !open ? -250 : 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       className="fixed left-0 top-0 bottom-0 z-40 flex flex-col overflow-hidden"
       style={{
@@ -73,7 +75,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
       </div>
 
       {/* Collapse button */}
-      <button
+      {!mobile && <button
         onClick={() => setCollapsed(!collapsed)}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!collapsed}
@@ -95,7 +97,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
           ? <ChevronRight size={11} strokeWidth={2.5} />
           : <ChevronLeft size={11} strokeWidth={2.5} />
         }
-      </button>
+      </button>}
 
       {/* Nav */}
       <nav style={{ flex: 1, padding: '10px 8px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -105,7 +107,7 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
           return (
             <motion.button
               key={item.id}
-              onClick={() => setActiveNav(item.id)}
+              onClick={() => pick(item.id)}
               whileTap={{ scale: 0.97 }}
               title={collapsed ? item.label : undefined}
               style={{

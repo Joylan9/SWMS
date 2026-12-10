@@ -520,6 +520,15 @@ apiRouter.post('/collector/verify-otp', (req: Request, res: Response) => {
   }
 });
 
+apiRouter.post('/geocode/reverse', async (req: Request, res: Response) => {
+  const lat = Number(req.body?.lat);
+  const lng = Number(req.body?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    return res.status(400).json({ error: 'Valid lat and lng are required' });
+  }
+  return res.json(await mapsAdapter.reverseGeocode(lat, lng));
+});
+
 apiRouter.get('/geocode/search', async (req: Request, res: Response) => {
   const query = (req.query.q as string) || '';
   if (!query || query.trim().length < 2) {

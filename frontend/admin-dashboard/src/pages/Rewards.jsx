@@ -43,7 +43,7 @@ export default function Rewards() {
         </button>
       </div>
 
-      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E7DFCD', overflow: 'hidden' }}>
+      <div style={{ background: '#FFFFFF', borderRadius: 14, border: '1px solid #E7DFCD', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
           <thead>
             <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E7DFCD', color: '#5C6A62', fontSize: 12 }}>

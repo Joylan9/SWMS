@@ -10,7 +10,13 @@ async function request(endpoint, options = {}) {
     ...(options.headers || {}),
   };
   const url = `${BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-  const res = await fetch(url, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(url, { ...options, headers });
+  } catch {
+    // No internet or a DNS failure: the browser only says "Failed to fetch".
+    throw new Error('Cannot reach the SWMS server. Check your internet connection and try again.');
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     if (res.status === 401 && token) {

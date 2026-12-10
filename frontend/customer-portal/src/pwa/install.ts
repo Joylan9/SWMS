@@ -28,6 +28,9 @@ export interface InstallState {
 
 const DISMISS_KEY = 'swms:install-dismissed-at';
 const DISMISS_DAYS = 7;
+// Set once the app is installed or opened as an app; cleared when the browser offers the install prompt again (it only does so while not installed).
+const INSTALLED_KEY = 'swms:installed';
+const remembered = () => localStorage.getItem(INSTALLED_KEY) === '1';
 
 let deferred: BeforeInstallPromptEvent | null = null;
 let justInstalled = false;
@@ -48,12 +51,14 @@ function isStandalone(): boolean {
 function compute(): InstallState {
   const platform = detectPlatform(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
   const browser = detectBrowser(navigator.userAgent);
-  const installed = justInstalled || isStandalone();
+  const installed = justInstalled || isStandalone() || (remembered() && !deferred);
   const canPrompt = !!deferred && !installed;
   // iOS never fires beforeinstallprompt; macOS Safari 17+ can "Add to Dock".
   const manualInstall = !installed && !canPrompt && (platform === 'ios' || (platform === 'desktop' && browser === 'safari'));
   return { platform, browser, installed, canPrompt, manualInstall };
 }
+
+if (typeof window !== 'undefined' && isStandalone()) localStorage.setItem(INSTALLED_KEY, '1');
 
 let snapshot: InstallState = compute();
 
@@ -61,11 +66,13 @@ if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault(); // we show our own UI instead of the mini-infobar
     deferred = e as BeforeInstallPromptEvent;
+    localStorage.removeItem(INSTALLED_KEY);
     emit();
   });
   window.addEventListener('appinstalled', () => {
     deferred = null;
     justInstalled = true;
+    localStorage.setItem(INSTALLED_KEY, '1');
     emit();
   });
   window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', emit);
@@ -87,6 +94,7 @@ export async function install(): Promise<'accepted' | 'dismissed' | 'unavailable
   await deferred.prompt();
   const { outcome } = await deferred.userChoice;
   deferred = null; // a prompt event can only be used once
+  if (outcome === 'accepted') localStorage.setItem(INSTALLED_KEY, '1');
   emit();
   return outcome;
 }

@@ -40,7 +40,7 @@ export default function InstallSection() {
         </div>
         {installed && (
           <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
-            <Check className="h-3.5 w-3.5" /> You are using the installed app
+            <Check className="h-3.5 w-3.5" /> The app is installed on this device
           </p>
         )}
       </div>
@@ -95,9 +95,16 @@ export default function InstallSection() {
             >
               <Download className="h-4 w-4" /> Download APK
             </a>
-          ) : tab === 'ios' || installed ? (
+          ) : installed ? (
+            <button
+              disabled
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#E4F1EA] px-5 py-3 text-sm font-black text-[#095C41] cursor-default"
+            >
+              <Check className="h-4 w-4" /> Already installed
+            </button>
+          ) : tab === 'ios' ? (
             // Browsers do not allow a script to add an app on iPhone and iPad; the steps above are the only way.
-            !installed && <p className="text-xs text-[#5C6A62]">Safari has no install button, so follow the steps above.</p>
+            <p className="text-xs text-[#5C6A62]">Safari has no install button, so follow the steps above.</p>
           ) : (
             <>
               {tab === 'apk' && (

@@ -29,7 +29,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       message: options.message,
     };
 
-    setToasts((prev) => [...prev, newToast]);
+    // An identical message that is already on screen is not stacked again.
+    setToasts((prev) =>
+      prev.some((t) => t.type === newToast.type && t.title === newToast.title && t.message === newToast.message)
+        ? prev
+        : [...prev, newToast],
+    );
 
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
