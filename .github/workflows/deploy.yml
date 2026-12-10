@@ -49,9 +49,11 @@ jobs:
           npm --prefix frontend/customer-portal test --if-present
           npm run build
 
+  # The API runs on Render (see render.yaml). This job is only for Cloudflare Containers: set the
+  # repository variable API_HOST to cloudflare to use it.
   deploy-api:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && vars.API_HOST == 'cloudflare'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -97,9 +99,10 @@ jobs:
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
 
+  # Skipped until the repository variable WEB_HOST is set (README, section 12), so a fresh fork does not fail.
   deploy-web:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && vars.WEB_HOST != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
