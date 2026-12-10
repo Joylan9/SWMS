@@ -1,0 +1,6 @@
+{
+  "name": "swms-admin",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "./dist",
+  "vars": { "API_ORIGIN": "__API_ORIGIN__" }
+}

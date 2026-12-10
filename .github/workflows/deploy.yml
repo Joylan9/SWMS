@@ -1,0 +1,136 @@
+name: Test and deploy
+
+# Every push to main is tested and, if it passes, goes live on Cloudflare.
+# Pull requests are tested only. Setup steps: docs/reference/deployment.md
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: swms_user
+          POSTGRES_PASSWORD: root
+          POSTGRES_DB: swms_db
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U swms_user" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://swms_user:root@localhost:5432/swms_db?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Backend checks
+        working-directory: backend
+        run: |
+          npm ci
+          npx prisma generate
+          npx prisma migrate deploy
+          npm run lint
+          npm test
+      - name: Frontend checks and builds
+        run: |
+          for app in customer-portal admin-dashboard collector-app; do
+            npm --prefix frontend/$app ci
+          done
+          npm --prefix frontend/customer-portal run lint
+          npm --prefix frontend/customer-portal test --if-present
+          npm run build
+
+  deploy-api:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install worker tooling
+        working-directory: infra/cloudflare/api
+        run: npm ci || npm install
+      - name: Deploy API (Cloudflare Containers)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: infra/cloudflare/api
+          command: deploy
+          secrets: |
+            DATABASE_URL
+            SESSION_SECRET
+            ADMIN_TOKEN_SECRET
+            ADMIN_EMAIL
+            ADMIN_PASSWORD_HASH
+            GRIEVANCE_OFFICER_NAME
+            GRIEVANCE_EMAIL
+            GRIEVANCE_ADDRESS
+            BREVO_API_KEY
+            MAIL_FROM_EMAIL
+            RAZORPAY_KEY_ID
+            RAZORPAY_KEY_SECRET
+            RAZORPAY_WEBHOOK_SECRET
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          ADMIN_TOKEN_SECRET: ${{ secrets.ADMIN_TOKEN_SECRET }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD_HASH: ${{ secrets.ADMIN_PASSWORD_HASH }}
+          GRIEVANCE_OFFICER_NAME: ${{ secrets.GRIEVANCE_OFFICER_NAME }}
+          GRIEVANCE_EMAIL: ${{ secrets.GRIEVANCE_EMAIL }}
+          GRIEVANCE_ADDRESS: ${{ secrets.GRIEVANCE_ADDRESS }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          MAIL_FROM_EMAIL: ${{ secrets.MAIL_FROM_EMAIL }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+
+  deploy-web:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [customer-portal, admin-dashboard, collector-app]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build
+        working-directory: frontend/${{ matrix.app }}
+        env:
+          VITE_APK_URL: ${{ vars.APK_URL }}
+        run: |
+          npm ci
+          npm run build
+      - name: Point the site at the API
+        working-directory: frontend/${{ matrix.app }}
+        run: sed -i "s#__API_ORIGIN__#${{ vars.API_ORIGIN }}#" wrangler.jsonc
+      - name: Create the Pages project on first run
+        working-directory: frontend/${{ matrix.app }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          NAME=$(grep -oP '"name": "\K[^"]+' wrangler.jsonc)
+          npx -y wrangler@4 pages project create "$NAME" --production-branch main || true
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend/${{ matrix.app }}
+          command: pages deploy --branch main
