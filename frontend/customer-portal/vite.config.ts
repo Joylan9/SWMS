@@ -34,7 +34,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
         // Never serve the app shell for API calls or the health check.
-        navigateFallbackDenylist: [/^\/api/, /^\/health/],
+        // The admin and collector apps live under their own paths on the same host.
+        navigateFallbackDenylist: [/^\/api/, /^\/health/, /^\/admin/, /^\/collector/],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,

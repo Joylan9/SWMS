@@ -47,7 +47,7 @@ function InstallPrompt({
         </button>
 
         <div className="relative flex items-start gap-4 p-5">
-          <img src="/icons/pwa-192.png" alt="" className="h-14 w-14 shrink-0 rounded-2xl shadow-lg" />
+          <img src={`${import.meta.env.BASE_URL}icons/pwa-192.png`} alt="" className="h-14 w-14 shrink-0 rounded-2xl shadow-lg" />
           <div className="min-w-0 pr-6">
             <h3 className="text-base font-black leading-tight">Get the SWMS app</h3>
             <p className="mt-1 text-sm text-white/70">One tap from your home screen. Works offline and updates itself.</p>

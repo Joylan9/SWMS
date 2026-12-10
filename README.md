@@ -294,10 +294,10 @@ flowchart LR
 
 | Part | Where it runs |
 |---|---|
-| Customer, admin and collector apps | Cloudflare Pages |
+| Customer, admin and collector apps | One Cloudflare Pages site (`swms-2mi.pages.dev`) |
 | Server (API) | Cloudflare Containers |
 | Database | Hosted PostgreSQL (Neon or Supabase free plans) |
-| Address | A free domain, connected in Cloudflare |
+| Address | Free `pages.dev` address; one host, apps split by path |
 
 ### How the hosting fits together
 
@@ -328,9 +328,9 @@ Each site has a small function (`frontend/*/functions/api/[[path]].js`) that pas
 
    Secrets left empty are simply not passed on.
 4. **GitHub variable** (same page, *Variables*): `API_ORIGIN`, the server's address (for example `https://api.yourdomain.in`, or the `swms-api.<account>.workers.dev` address shown after the first run).
-5. **First deploy.** Push to `main` or `Final`, or run the workflow by hand from the Actions tab. The first run creates the three Pages projects.
-6. **Free domain.** Register a free name for this project from the [DigitalPlat FreeDomain](https://github.com/DigitalPlatDev/FreeDomain) project (use a new name for SWMS; do not reuse a domain that already serves another project). Add it to Cloudflare, then in the Cloudflare dashboard attach `app.`, `admin.` and `collect.` subdomains to the three Pages projects and `api.` to the `swms-api` Worker. Then set `API_ORIGIN` to `https://api.<your-domain>` and `WEB_HOST` to `app.<your-domain>`.
-7. **Before a domain exists**, the three sites already work on their free `*.pages.dev` addresses (`swms-customer.pages.dev`, `swms-admin.pages.dev`, `swms-collector.pages.dev`); only logging in needs the server.
+5. **First deploy.** Push to `main` or `Final`, or run the workflow by hand from the Actions tab. The first run creates the single Pages project and builds all three apps into it.
+6. **One address for everything.** The site is `https://swms-2mi.pages.dev`, with the customer app at `/`, the admin dashboard at `/admin/`, the collector app at `/collector/` and the API at `/api`. There are no subdomains. Set `API_ORIGIN` to the server's address and `WEB_HOST` to `swms-2mi.pages.dev`. A custom domain can be attached later in Cloudflare (Pages, Custom domains); a free name from [DigitalPlat FreeDomain](https://github.com/DigitalPlatDev/FreeDomain) needs a GitHub account that has not already claimed one.
+7. **Until the server is online**, the three apps already load on the address above; only logging in needs the server, and until then `/api` answers "The SWMS server is not online yet".
 
 After this, anyone who pushes to `main` or `Final` triggers: tests, then the server deploy, then the three sites. Pull requests run the tests only. Deploys run one at a time, so two people pushing together never clash.
 
@@ -359,7 +359,7 @@ Do this after the website is live:
    [Convert]::ToBase64String([IO.File]::ReadAllBytes("swms.keystore")) | Set-Clipboard
    ```
 3. **Add GitHub secrets** `ANDROID_KEYSTORE_BASE64` (that text) and `ANDROID_KEYSTORE_PASSWORD`.
-4. **Add GitHub variable** `WEB_HOST`: the customer site's address without `https://` (for example `app.yourdomain.in`). Optional: `ANDROID_PACKAGE_ID` (default `app.swms.customer`; it cannot change after publishing).
+4. **Add GitHub variable** `WEB_HOST`: the customer site's address without `https://` (for example `swms-2mi.pages.dev`). Optional: `ANDROID_PACKAGE_ID` (default `app.swms.customer`; it cannot change after publishing).
 5. **Build:** Actions tab, "Build Android app (APK)", Run workflow. The log prints a line `SHA256: ...`.
 6. **Link the app to the site.** Copy that SHA256 value into the GitHub variable `ANDROID_CERT_SHA256`, then re-run "Test and deploy". This publishes `/.well-known/assetlinks.json`, which makes Android hide the browser bar. Without it the app still works but shows a URL bar.
 7. Install the APK on a phone and check that the bar is gone.

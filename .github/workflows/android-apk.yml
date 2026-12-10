@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: Check settings
         run: |
-          [ -n "$WEB_HOST" ] || { echo "Set the repository variable WEB_HOST (for example app.yourdomain.in)."; exit 1; }
+          [ -n "$WEB_HOST" ] || { echo "Set the repository variable WEB_HOST (for example swms-2mi.pages.dev)."; exit 1; }
           [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ] || { echo "Add the ANDROID_KEYSTORE_BASE64 secret. See README.md, section 12."; exit 1; }
 
       - uses: actions/checkout@v4

@@ -22,7 +22,7 @@ function InstallSection() {
   return <section id="install" className="overflow-hidden rounded-3xl border border-[#E7DFCD] bg-white shadow-sm" aria-labelledby="install-title">
       <div className="relative bg-gradient-to-br from-[#0F1B15] to-[#2A6B2E] p-6 text-white">
         <div className="flex items-center gap-4">
-          <img src="/icons/pwa-192.png" alt="" className="h-16 w-16 rounded-2xl shadow-xl" />
+          <img src={`${import.meta.env.BASE_URL}icons/pwa-192.png`} alt="" className="h-16 w-16 rounded-2xl shadow-xl" />
           <div>
             <h2 id="install-title" className="text-xl font-black">
               Install the SWMS app
