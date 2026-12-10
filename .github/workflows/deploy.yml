@@ -140,3 +140,17 @@ jobs:
           wranglerVersion: '4'
           workingDirectory: infra/cloudflare/site
           command: pages deploy --branch main
+
+  # The Render API has no GitHub auto-deploy. Set the repository secret RENDER_DEPLOY_HOOK
+  # (Render > swms-api > Settings > Deploy Hook) to redeploy it after every push to main.
+  redeploy-api:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          [ -n "$HOOK" ] || { echo 'RENDER_DEPLOY_HOOK is not set; skipping.'; exit 0; }
+          curl -fsS -X POST "$HOOK" > /dev/null && echo 'Render deploy started.'

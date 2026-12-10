@@ -72,9 +72,10 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onComplete }) =>
             setLandmark(res.landmark || '');
             if (res.line1) setLine1(res.line1);
           }
-          success('Location Detected', 'Pin updated to current GPS location');
+          success('Location detected', 'The address fields were filled in. Add your flat or door number.');
         } catch (e) {
-          success('Location Detected', `Latitude: ${detectedLat.toFixed(4)}, Longitude: ${detectedLng.toFixed(4)}`);
+          // The pin moved, but the address text did not come back: say so instead of claiming success.
+          error('Could not look up the address', 'Your pin is set. Please type the address details below.');
         } finally {
           setLocating(false);
         }

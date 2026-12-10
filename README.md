@@ -329,6 +329,7 @@ Each site has a small function (`frontend/*/functions/api/[[path]].js`) that pas
    | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Optional. Online payments |
 
    Secrets left empty are simply not passed on.
+3b. **Optional, Render redeploys.** Render has no GitHub auto-deploy. In Render, open the service, Settings, Deploy Hook, copy the URL and save it as the GitHub secret `RENDER_DEPLOY_HOOK`. Every push to main then redeploys the API after the tests pass.
 4. **GitHub variables** (same page, *Variables*): `WEB_HOST` turns the website deploy on, and `API_HOST=cloudflare` turns on the Cloudflare API job (leave it unset when the API runs on Render). `API_ORIGIN`, the server's address (for example `https://api.yourdomain.in`, or the `swms-api.<account>.workers.dev` address shown after the first run).
 5. **First deploy.** Push to `main` or `Final`, or run the workflow by hand from the Actions tab. The first run creates the single Pages project and builds all three apps into it.
 6. **One address for everything.** The site is `https://swms-2mi.pages.dev`, with the customer app at `/`, the admin dashboard at `/admin/`, the collector app at `/collector/` and the API at `/api`. There are no subdomains. Set `API_ORIGIN` to the server's address and `WEB_HOST` to `swms-2mi.pages.dev`. A custom domain can be attached later in Cloudflare (Pages, Custom domains); a free name from [DigitalPlat FreeDomain](https://github.com/DigitalPlatDev/FreeDomain) needs a GitHub account that has not already claimed one.
