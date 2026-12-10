@@ -124,6 +124,7 @@ jobs:
           JSON
       - name: Point the site at the API
         working-directory: infra/cloudflare/site
+        if: vars.API_ORIGIN != ''
         run: sed -i "s#__API_ORIGIN__#${{ vars.API_ORIGIN }}#" wrangler.jsonc
       - name: Create the Pages project on first run
         working-directory: infra/cloudflare/site
@@ -136,5 +137,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
           workingDirectory: infra/cloudflare/site
           command: pages deploy --branch main
