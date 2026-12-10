@@ -63,6 +63,32 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   return res.json();
 }
 
+export interface ReverseGeocodeResult {
+  formattedAddress: string;
+  city: string;
+  landmark?: string;
+  line1?: string;
+}
+
+/** Turns an OpenStreetMap reverse-geocode answer into the fields of the address form. */
+export function mapOsmAddress(data: any): ReverseGeocodeResult {
+  const a = data?.address || {};
+  return {
+    formattedAddress: data?.display_name || '',
+    city: a.city || a.town || a.village || a.state_district || '',
+    landmark: a.neighbourhood || a.suburb || undefined,
+    line1: [a.house_number, a.road].filter(Boolean).join(', ') || undefined,
+  };
+}
+
+async function osmReverse(lat: number, lng: number): Promise<ReverseGeocodeResult> {
+  const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${lat}&lon=${lng}`);
+  if (!res.ok) throw new ApiError('Address lookup failed', res.status);
+  const out = mapOsmAddress(await res.json());
+  if (!out.formattedAddress) throw new ApiError('No address found for this location', 404);
+  return out;
+}
+
 export interface PrivacyNotice {
   version: string;
   effectiveDate: string;
@@ -341,10 +367,15 @@ export const api = {
     method: 'POST',
   }),
 
-  reverseGeocode: (lat: number, lng: number) => request<{ formattedAddress: string; city: string; landmark?: string; line1?: string }>('/geocode/reverse', {
-    method: 'POST',
-    body: JSON.stringify({ lat, lng }),
-  }),
+  reverseGeocode: async (lat: number, lng: number): Promise<ReverseGeocodeResult> => {
+    try {
+      return await request<ReverseGeocodeResult>('/geocode/reverse', { method: 'POST', body: JSON.stringify({ lat, lng }) });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) throw err;
+      // The SWMS server could not answer (for example it is still starting or not updated yet): ask OpenStreetMap directly.
+      return osmReverse(lat, lng);
+    }
+  },
 
   searchAddresses: (query: string) => request<{
     results: Array<{
