@@ -324,6 +324,7 @@ Each site has a small function (`frontend/*/functions/api/[[path]].js`) that pas
    | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | Admin login. Make the hash inside `backend/` with `node -e "require('bcryptjs').hash('YOUR_PASSWORD',10).then(console.log)"` |
    | `GRIEVANCE_OFFICER_NAME`, `GRIEVANCE_EMAIL`, `GRIEVANCE_ADDRESS` | Shown to users under the DPDP Act |
    | `BREVO_API_KEY`, `MAIL_FROM_EMAIL` | Sends the sign-in codes by email (free Brevo plan). Needed for real users |
+   | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Alternative to Brevo: Gmail SMTP with a Google app password. Render free may block SMTP ports, so Brevo is the safe choice |
    | `DEMO_MODE` | `true` shows each sign-in code on screen, so the site can be used and presented without any email service. Set it to `false` once Brevo is working, otherwise anyone could sign in as anyone |
    | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Optional. Online payments |
 
