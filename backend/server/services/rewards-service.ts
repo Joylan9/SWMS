@@ -50,7 +50,7 @@ export function getUserEcoStats(userId: string): {
   if (points >= 500) {
     tier = 'Eco Champion';
     nextTierPoints = 1000;
-    progressToNextTier = 100;
+    progressToNextTier = Math.min(100, Math.round(((points - 500) / 500) * 100));
   } else if (points >= 200) {
     tier = 'Eco Warrior';
     nextTierPoints = 500;

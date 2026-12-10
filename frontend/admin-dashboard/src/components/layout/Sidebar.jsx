@@ -75,6 +75,8 @@ export default function Sidebar({ collapsed, setCollapsed, activeNav, setActiveN
       {/* Collapse button */}
       <button
         onClick={() => setCollapsed(!collapsed)}
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-expanded={!collapsed}
         style={{
           position: 'absolute',
           right: -12, top: 52,

@@ -263,7 +263,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Property Category
               </label>
-              <select
+              <select aria-label="Property category"
                 value={propertyCategory}
                 onChange={(e) => setPropertyCategory(e.target.value)}
                 className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none"
@@ -279,7 +279,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <label className="block text-xs font-bold text-[#0F1B15] uppercase tracking-wider mb-1.5">
                 Segregation Reminder Schedule
               </label>
-              <select
+              <select aria-label="Segregation reminder schedule"
                 value={reminderPreference}
                 onChange={(e) => setReminderPreference(e.target.value)}
                 className="w-full bg-white border border-[#E7DFCD] rounded-2xl px-4 py-3 text-xs focus:ring-2 focus:ring-[#0E7C57] outline-none"

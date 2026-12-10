@@ -107,7 +107,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         ))}
       </dl>
 
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Current pickup */}
         <section className="space-y-3 lg:col-span-7" aria-labelledby="current-pickup">
           <div className="flex items-baseline justify-between">

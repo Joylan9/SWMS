@@ -139,7 +139,7 @@ export const EcoExchangePage: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search boxes, clean PET bottles, copper wire..."
+                aria-label="Search the exchange" placeholder="Search boxes, clean PET bottles, copper wire..."
                 className="w-full bg-white border border-[#E7DFCD] rounded-2xl pl-11 pr-4 py-3 text-sm focus:ring-2 focus:ring-[#0E7C57] outline-none"
               />
             </div>
