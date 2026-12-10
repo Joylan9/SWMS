@@ -329,7 +329,7 @@ Each site has a small function (`frontend/*/functions/api/[[path]].js`) that pas
    Secrets left empty are simply not passed on.
 4. **GitHub variable** (same page, *Variables*): `API_ORIGIN`, the server's address (for example `https://api.yourdomain.in`, or the `swms-api.<account>.workers.dev` address shown after the first run).
 5. **First deploy.** Push to `main` or `Final`, or run the workflow by hand from the Actions tab. The first run creates the three Pages projects.
-6. **Free domain.** Register a free name from the [DigitalPlat FreeDomain](https://github.com/DigitalPlatDev/FreeDomain) project, add it to Cloudflare (change the name servers as that project explains), then in the Cloudflare dashboard attach `app.`, `admin.` and `collect.` to the three Pages projects and `api.` to the `swms-api` Worker.
+6. **Free domain.** The project's free domain is `joylan.dpdns.org` (from the [DigitalPlat FreeDomain](https://github.com/DigitalPlatDev/FreeDomain) project). It is already added to Cloudflare. In the Cloudflare dashboard attach `app.joylan.dpdns.org`, `admin.joylan.dpdns.org` and `collect.joylan.dpdns.org` to the three Pages projects and `api.joylan.dpdns.org` to the `swms-api` Worker. Then set `API_ORIGIN` to `https://api.joylan.dpdns.org` and `WEB_HOST` to `app.joylan.dpdns.org`.
 
 After this, anyone who pushes to `main` or `Final` triggers: tests, then the server deploy, then the three sites. Pull requests run the tests only. Deploys run one at a time, so two people pushing together never clash.
 
