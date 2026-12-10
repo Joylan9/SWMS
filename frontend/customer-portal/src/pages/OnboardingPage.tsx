@@ -193,7 +193,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onComplete }) =>
               label="Full Name *"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Akshay Kumar"
+              placeholder="e.g. Joylan Dsouza"
               required
             />
 
