@@ -50,7 +50,7 @@ export function getPrivacyNotice() {
     ],
     sharing: [
       'Your assigned collector sees your name, address and pickup details for that pickup only.',
-      'Razorpay processes online payments. MSG91 delivers SMS codes when SMS is switched on.',
+      'Razorpay processes online payments. MSG91 delivers SMS codes when SMS is switched on. Brevo sends confirmation emails if you gave an email address.',
       'Map lookups send an address or coordinates to OpenStreetMap services (and Google Maps if enabled) to find your location and the route.',
       'Our hosting and database providers store the data for us. We do not sell your data.',
     ],

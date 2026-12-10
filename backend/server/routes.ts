@@ -23,6 +23,7 @@ import {
   hasRequiredConsent,
   recordConsents,
 } from './services/privacy-service';
+import { sendEmail } from './adapters/email';
 
 export const apiRouter = express.Router();
 
@@ -108,13 +109,20 @@ apiRouter.post('/privacy/consents', (req: Request, res: Response) => {
 });
 
 apiRouter.get('/privacy/export', (req: Request, res: Response) => {
+  const userId = getAuthUserId(req);
   res.setHeader('Content-Disposition', 'attachment; filename="swms-my-data.json"');
-  return res.json(exportUserData(getAuthUserId(req)));
+  const email = db.customerProfiles.find((p) => p.userId === userId)?.email;
+  // Confirmation only: the data itself is never sent by email.
+  if (email) void sendEmail({ to: email, subject: 'Your SWMS data download', text: 'You downloaded a copy of your SWMS data. If this was not you, contact our Grievance Officer from the Privacy Centre.' });
+  return res.json(exportUserData(userId));
 });
 
 apiRouter.delete('/privacy/account', (req: Request, res: Response) => {
-  const result = eraseUser(getAuthUserId(req));
+  const userId = getAuthUserId(req);
+  const email = db.customerProfiles.find((p) => p.userId === userId)?.email; // erasure clears it, so read it first
+  const result = eraseUser(userId);
   if (!result.ok) return res.status(409).json({ error: result.reason });
+  if (email) void sendEmail({ to: email, subject: 'Your SWMS account has been deleted', text: 'As you asked, your SWMS account and personal data were deleted. Pickup and payment records are kept without your name or contact details, as the law requires.' });
   return res.json({ success: true });
 });
 
