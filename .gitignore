@@ -37,3 +37,6 @@ Thumbs.db
 android/twa-manifest.json
 android/app/
 android/build/
+
+# Wrangler temp files
+.wrangler/
