@@ -4,8 +4,9 @@ import { Leaf, Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
 import { adminApi, setToken } from '../lib/api';
 
 export default function Login({ onLoginSuccess }) {
-  const [email, setEmail] = useState('admin@swms.local');
-  const [password, setPassword] = useState('admin123');
+  // The local development login is pre-filled; the live site starts empty.
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'admin@swms.local' : '');
+  const [password, setPassword] = useState(import.meta.env.DEV ? 'admin123' : '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
